@@ -49,6 +49,7 @@ export const Expertise = () => {
   // Step 4: Generous holding zone so cards stay centered for comfortable viewing
   useEffect(() => {
     if (typeof window === "undefined" || !containerRef.current) return;
+    if (window.innerWidth < 768) return;
 
     const ctx = gsap.context(() => {
       const chars1 = title1Ref.current?.querySelectorAll('.char-span');
@@ -219,7 +220,7 @@ export const Expertise = () => {
                 <div className="expertise-border w-full !border-0 !border-none !rounded-none">
 
                   {/* BALANCED PIN WRAPPER (200vh: effortless 1-screen scroll distance with complete cinematic fidelity) */}
-                  <div ref={pinWrapperRef} className="pin-height w-full relative" style={{ height: "200vh" }}>
+                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "200vh" }}>
 
                     {/* STICKY STAGE (pinned at top: 0, 100vh) */}
                     <div className="w-full h-screen sticky top-0 overflow-hidden flex items-center justify-center relative">
@@ -339,8 +340,17 @@ export const Expertise = () => {
                     </div>
                   </div>
 
-                  {/* MOBILE RESPONSIVE SIMPLE LIST */}
-                  <div className="expertise-cards-mobile">
+                  {/* MOBILE RESPONSIVE SIMPLE LIST & EDITORIAL HEADER */}
+                  <div className="w-full text-center px-4 pt-10 pb-6 md:hidden">
+                    <h2 className="font-humane text-[#7567EE] text-5xl uppercase leading-none font-bold mb-2">
+                      HOW MAGIC HAPPENS..
+                    </h2>
+                    <p className="font-sans text-xs sm:text-sm font-semibold text-[#141416] uppercase tracking-wide">
+                      FROM STRATEGIC VISION TO HIGH-IMPACT CINEMA
+                    </p>
+                  </div>
+
+                  <div className="expertise-cards-mobile block md:hidden pb-12">
                     <div className="expertise-container-mobile">
 
                       {/* CARD 1: DISCOVER & STRATEGIZE */}

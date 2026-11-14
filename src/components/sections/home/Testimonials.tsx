@@ -169,14 +169,14 @@ export const Testimonials = () => {
         <div className="padding-global">
           <div className="container-large">
             <div className="testimonials-inner">
-              
+
               {/* Tagline */}
               <div className="top-tagline">
                 <div className="text-size-regular text-[#B9A1F7] text-weight-medium">WHAT OTHERS</div>
                 <div className="plus-icon w-embed text-[#B9A1F7]">
                   <svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M18.5083 11.7651V0.197266H12.8586V9.46042L9.01862 12.8732H0.5V18.369H11.9317L18.5083 11.7651Z" fill="currentColor"/>
-                    <path d="M14.4917 20.6294L14.4917 32.1973L20.1414 32.1973L20.1414 22.9341L23.9814 19.5214L32.5 19.5214L32.5 14.0255L21.0683 14.0255L14.4917 20.6294Z" fill="currentColor"/>
+                    <path d="M18.5083 11.7651V0.197266H12.8586V9.46042L9.01862 12.8732H0.5V18.369H11.9317L18.5083 11.7651Z" fill="currentColor" />
+                    <path d="M14.4917 20.6294L14.4917 32.1973L20.1414 32.1973L20.1414 22.9341L23.9814 19.5214L32.5 19.5214L32.5 14.0255L21.0683 14.0255L14.4917 20.6294Z" fill="currentColor" />
                   </svg>
                 </div>
                 <div className="text-size-regular text-[#F3EBDD] text-weight-medium">SAY ABOUT MAKE MY VID</div>
@@ -186,7 +186,7 @@ export const Testimonials = () => {
               <div className="testimonial-slider w-full mt-10">
                 <div className="flex flex-col gap-8">
                   {testimonials.map((t, idx) => (
-                    <div 
+                    <div
                       key={idx}
                       className="flex flex-col gap-6"
                       style={{ display: activeIndex === idx ? 'flex' : 'none' }}
@@ -194,7 +194,7 @@ export const Testimonials = () => {
                       <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white p-4 relative flex items-center justify-center border border-[#B9A1F7]/25 shadow-xl">
                         <img src={t.photo} alt={t.name} className="w-full h-full object-contain rounded-xl" />
                       </div>
-                      
+
                       <div className="flex flex-col gap-4">
                         <p className="text-2xl text-[#F3EBDD] font-heading uppercase leading-tight">
                           {t.quote}
@@ -249,14 +249,14 @@ export const Testimonials = () => {
         <div className="padding-global align-center">
           <div className="container-large align-center">
             <div data-reveal-group="" className="testimonials-inner !h-auto !min-h-[560px] !overflow-visible !py-4">
-              
+
               {/* Top Tagline with High Contrast */}
               <div className="top-tagline flex items-center justify-center gap-3">
                 <div className="text-size-regular text-[#7567EE] text-weight-bold">WHAT OTHERS</div>
                 <div className="plus-icon w-embed text-[#7567EE]">
                   <svg width="24" height="24" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M18.5083 11.7651V0.197266H12.8586V9.46042L9.01862 12.8732H0.5V18.369H11.9317L18.5083 11.7651Z" fill="currentColor"/>
-                    <path d="M14.4917 20.6294L14.4917 32.1973L20.1414 32.1973L20.1414 22.9341L23.9814 19.5214L32.5 19.5214L32.5 14.0255L21.0683 14.0255L14.4917 20.6294Z" fill="currentColor"/>
+                    <path d="M18.5083 11.7651V0.197266H12.8586V9.46042L9.01862 12.8732H0.5V18.369H11.9317L18.5083 11.7651Z" fill="currentColor" />
+                    <path d="M14.4917 20.6294L14.4917 32.1973L20.1414 32.1973L20.1414 22.9341L23.9814 19.5214L32.5 19.5214L32.5 14.0255L21.0683 14.0255L14.4917 20.6294Z" fill="currentColor" />
                   </svg>
                 </div>
                 <div className="text-size-regular text-[#141416] dark:text-[#EAE3DB] text-weight-bold">SAY ABOUT MAKE MY VID</div>
@@ -265,14 +265,14 @@ export const Testimonials = () => {
               {/* Main Testimonials Slider Frame */}
               <div className="testimonial-slider overflow-visible">
                 <div className="slider_wrap overflow-visible">
-                  
+
                   {/* Left Stacked photos */}
                   <div className="slider_left">
                     <div className="expertise-left">
-                      <div 
+                      <div
                         className="left-wrapper is--testimonial"
                       >
-                        
+
                         <div className="swiper is-photos w-dyn-list">
                           <div className="swiper-wrapper is-photos w-dyn-items">
                             {testimonials.map((t, idx) => {
@@ -306,7 +306,7 @@ export const Testimonials = () => {
                               }
 
                               return (
-                                <div 
+                                <div
                                   key={idx}
                                   className="swiper-slide is-photos w-dyn-item flex items-center justify-center p-6"
                                   style={{
@@ -323,20 +323,20 @@ export const Testimonials = () => {
                                 >
                                   {/* Prominent Client Brand Logo Badge on Card */}
                                   <div className="absolute top-6 left-6 z-20 flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-full border border-black/10 shadow-md">
-                                    <img 
-                                      src={t.avatar} 
-                                      alt={t.company} 
-                                      className="w-7 h-7 object-contain rounded-full border border-black/10 bg-white" 
+                                    <img
+                                      src={t.avatar}
+                                      alt={t.company}
+                                      className="w-7 h-7 object-contain rounded-full border border-black/10 bg-white"
                                     />
                                     <span className="text-xs font-bold text-black uppercase tracking-wider">
                                       {t.company}
                                     </span>
                                   </div>
 
-                                  <img 
-                                    src={t.photo} 
-                                    alt={t.name} 
-                                    className="w-full h-full object-contain rounded-2xl" 
+                                  <img
+                                    src={t.photo}
+                                    alt={t.name}
+                                    className="w-full h-full object-contain rounded-2xl"
                                     style={{ backgroundColor: '#ffffff' }}
                                   />
                                 </div>
@@ -364,8 +364,8 @@ export const Testimonials = () => {
                     <div className="swiper is-content w-dyn-list">
                       <div className="swiper-wrapper is-content w-dyn-items">
                         {testimonials.map((t, idx) => (
-                          <div 
-                            key={idx} 
+                          <div
+                            key={idx}
                             className="swiper-slide is-content w-dyn-item"
                             style={{
                               opacity: activeIndex === idx ? 1 : 0,
@@ -376,7 +376,7 @@ export const Testimonials = () => {
                               inset: activeIndex === idx ? 'auto' : '0% 0% 0% 0%'
                             }}
                           >
-                            
+
                             {/* Animated Large Highlight Quote */}
                             <div className="slider-title">
                               <TestimonialQuote text={t.quote} active={activeIndex === idx} />
@@ -392,8 +392,8 @@ export const Testimonials = () => {
                             {/* Author info & Brand Logo - 100% visible and black text */}
                             <div className="testimonial-author-wrapper mt-6 flex items-center gap-4">
                               <div className="w-14 h-14 min-w-[56px] min-h-[56px] rounded-full overflow-hidden bg-white border-2 border-[#141416]/20 shadow-md flex items-center justify-center p-1.5 flex-shrink-0">
-                                <img 
-                                  src={t.avatar} 
+                                <img
+                                  src={t.avatar}
                                   alt={`${t.company} logo`}
                                   className="w-full h-full object-contain rounded-full"
                                 />
@@ -417,7 +417,7 @@ export const Testimonials = () => {
                             {/* Big Quote symbol indicator */}
                             <div className="quote-vector w-embed text-[#7567EE]/20">
                               <svg width="69" height="65" viewBox="0 0 69 65" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M37.6364 37.8443V0.197266H69V37.8443L62.1 64.1973H46.1045L52.6909 37.8443H37.6364ZM0 37.8443V0.197266H31.3636V37.8443L24.4636 64.1973H8.46818L15.0545 37.8443H0Z" fill="currentColor"/>
+                                <path d="M37.6364 37.8443V0.197266H69V37.8443L62.1 64.1973H46.1045L52.6909 37.8443H37.6364ZM0 37.8443V0.197266H31.3636V37.8443L24.4636 64.1973H8.46818L15.0545 37.8443H0Z" fill="currentColor" />
                               </svg>
                             </div>
 
@@ -426,36 +426,36 @@ export const Testimonials = () => {
                       </div>
                     </div>
 
-                    {/* Navigation control arrows - Positioned safely above bottom border */}
-                    <div className="arrows !absolute !bottom-2 !right-2 !z-50 !flex !items-center !gap-3 !p-1.5 !rounded-full !bg-[#E3DCDB] dark:!bg-[#1E1E24] !border !border-[#141416]/10 dark:!border-white/10 !shadow-md">
-                      <a 
-                        href="#" 
-                        onClick={handlePrev} 
+                    {/* Navigation control arrows - Responsive & visible on mobile and desktop */}
+                    <div className="arrows relative sm:!absolute !bottom-auto sm:!bottom-2 !right-auto sm:!right-2 mt-6 sm:mt-0 !z-50 flex items-center justify-center sm:justify-start gap-4 p-2 sm:!p-1.5 rounded-full bg-[#E3DCDB] dark:bg-[#1E1E24] border border-[#141416]/10 dark:border-white/10 shadow-md text-[#141416] dark:text-white">
+                      <a
+                        href="#"
+                        onClick={handlePrev}
                         onMouseEnter={handleArrowMouseEnter}
                         onMouseLeave={handleArrowMouseLeave}
                         className="arrow is-left w-inline-block"
                         aria-label="Previous testimonial"
                       >
-                        <div data-wf--button-arrow--direction="previous" className="arrow-btn">
-                          <div className="arrow-icon w-variant-7134e1bf-4f83-3817-89f3-2de83b852b90 w-embed">
-                            <svg width="41" height="37" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor"/>
+                        <div data-wf--button-arrow--direction="previous" className="arrow-btn !w-11 !h-11 sm:!w-14 sm:!h-14 !rounded-full !flex !items-center !justify-center !border-2 !border-[#7567EE] !bg-white dark:!bg-[#1E1E24] !text-[#141416] dark:!text-white hover:!bg-[#7567EE] hover:!text-white transition-colors cursor-pointer shadow-sm">
+                          <div className="arrow-icon w-variant-7134e1bf-4f83-3817-89f3-2de83b852b90 w-embed flex items-center justify-center">
+                            <svg width="24" height="24" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 sm:w-6 sm:h-6">
+                              <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
                             </svg>
                           </div>
                         </div>
                       </a>
-                      <a 
-                        href="#" 
-                        onClick={handleNext} 
+                      <a
+                        href="#"
+                        onClick={handleNext}
                         onMouseEnter={handleArrowMouseEnter}
                         onMouseLeave={handleArrowMouseLeave}
                         className="arrow is-right w-inline-block"
                         aria-label="Next testimonial"
                       >
-                        <div data-wf--button-arrow--direction="next" className="arrow-btn">
-                          <div className="arrow-icon w-embed">
-                            <svg width="41" height="37" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor"/>
+                        <div data-wf--button-arrow--direction="next" className="arrow-btn !w-11 !h-11 sm:!w-14 sm:!h-14 !rounded-full !flex !items-center !justify-center !border-2 !border-[#7567EE] !bg-white dark:!bg-[#1E1E24] !text-[#141416] dark:!text-white hover:!bg-[#7567EE] hover:!text-white transition-colors cursor-pointer shadow-sm">
+                          <div className="arrow-icon w-embed flex items-center justify-center">
+                            <svg width="24" height="24" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 sm:w-6 sm:h-6">
+                              <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
                             </svg>
                           </div>
                         </div>

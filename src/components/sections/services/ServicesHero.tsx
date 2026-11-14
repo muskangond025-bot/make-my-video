@@ -96,7 +96,7 @@ export const ServicesHero: React.FC = () => {
             <div className="font-serif italic text-white/80 text-xs sm:text-sm md:text-base lg:text-lg leading-tight mb-2 drop-shadow-md tracking-widest uppercase">
               CAPABILITIES &
             </div>
-            <h1 className="font-heading font-black uppercase text-white text-[22px] sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-[1.1] sm:leading-none drop-shadow-lg">
+            <h1 className="font-heading font-black uppercase text-white text-[20px] sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-[1.1] sm:leading-none drop-shadow-lg">
               PRODUCTION <span className="text-[#7567EE] block sm:inline">SOLUTIONS</span>
             </h1>
             <p className="mt-3.5 sm:mt-5 text-white/75 font-sans text-xs sm:text-sm md:text-base max-w-[280px] sm:max-w-xl leading-relaxed drop-shadow-md">

@@ -187,7 +187,7 @@ export const AboutStory: React.FC = () => {
               src="https://storage.googleapis.com/mkv_imagesbackend/about_banner_images/676faf33bdf2e_Journey%202%20(1).webp"
               alt="Rohan Joshi - Story Of Make My Vid Background"
               fill
-              className="object-cover object-[center_35%]"
+              className="object-cover object-[82%_28%] sm:object-[center_35%]"
               priority
             />
 

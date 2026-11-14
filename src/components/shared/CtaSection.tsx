@@ -77,17 +77,17 @@ export const CtaSection: React.FC = () => {
     <section
       ref={containerRef}
       id="cta"
-      className="relative w-full bg-[#111113] text-white pt-24 pb-16 px-4 sm:px-8 overflow-hidden select-none flex flex-col items-center justify-between min-h-[580px] lg:min-h-[680px]"
+      className="relative w-full bg-[#111113] text-white pt-12 pb-6 sm:pt-24 sm:pb-16 px-4 sm:px-8 overflow-hidden select-none flex flex-col items-center justify-center sm:justify-between min-h-0 sm:min-h-[580px] lg:min-h-[680px]"
     >
       {/* 1. Eyebrow Header: READY TO WORK? */}
-      <div className="w-full text-center mb-6 sm:mb-8">
+      <div className="w-full text-center mb-4 sm:mb-8">
         <h3 className="text-sm sm:text-base md:text-lg font-heading font-extrabold uppercase tracking-[0.25em] text-white/90">
           READY TO WORK?
         </h3>
       </div>
 
       {/* 2. Giant Typography + Overlaid Pill Capsule Centerpiece */}
-      <div className="relative w-full max-w-[1440px] flex items-center justify-center my-auto">
+      <div className="relative w-full max-w-[1440px] flex items-center justify-center my-4 sm:my-auto">
         
         {/* Giant Blue/Indigo Humane Font Typography */}
         <div
@@ -148,7 +148,7 @@ export const CtaSection: React.FC = () => {
       </div>
 
       {/* 3. Bottom Minimal Navigation Links Divided by Stars */}
-      <div className="w-full flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-white/70 mt-8 sm:mt-12 flex-wrap">
+      <div className="w-full flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-white/70 mt-6 sm:mt-12 mb-2 sm:mb-0 flex-wrap">
         <a href="/" className="hover:text-white transition-colors duration-200">
           HOME
         </a>

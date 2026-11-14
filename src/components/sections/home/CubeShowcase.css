@@ -381,3 +381,16 @@
     font-size: 16vw;
   }
 }
+
+@media (max-width: 768px) {
+  .cube-header-wrapper {
+    margin-bottom: 56px;
+  }
+  .cube-archive-list {
+    margin-top: 64px;
+    gap: 6px;
+  }
+  .cube-list-item {
+    padding: 15px 0;
+  }
+}

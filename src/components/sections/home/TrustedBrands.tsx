@@ -126,10 +126,8 @@ export const TrustedBrands: React.FC = () => {
     }
   }, []);
 
-  // Set up ScrollTrigger on desktop using CSS sticky track
+  // Set up ScrollTrigger on both mobile and desktop
   useEffect(() => {
-    if (isMobile) return;
-
     const track = trackRef.current;
     const list = listRef.current;
     const wrap = wrapRef.current;
@@ -191,7 +189,7 @@ export const TrustedBrands: React.FC = () => {
   // Click on a service in list to smoothly scroll the window to that item
   const selectService = (index: number) => {
     setActiveIndex(index);
-    if (scrollTriggerRef.current && !isMobile) {
+    if (scrollTriggerRef.current) {
       const targetProgress = index / (SERVICES_DATA.length - 1);
       const scrollPos =
         scrollTriggerRef.current.start +
@@ -207,7 +205,7 @@ export const TrustedBrands: React.FC = () => {
       ref={trackRef}
       id="brands-track"
       className="relative w-full"
-      style={{ height: isMobile ? "auto" : "320vh" }}
+      style={{ height: isMobile ? "240vh" : "320vh" }}
     >
       <section
         ref={sectionRef}
@@ -259,7 +257,7 @@ export const TrustedBrands: React.FC = () => {
             <div className="lg:col-span-7 relative flex flex-col">
               <div
                 ref={wrapRef}
-                className="brands-list-wrap relative h-[380px] sm:h-[440px] md:h-[500px] overflow-hidden flex flex-col items-start justify-start"
+                className="brands-list-wrap relative h-[170px] sm:h-[300px] lg:h-[500px] overflow-hidden flex flex-col items-start justify-start"
               >
                 <div
                   ref={listRef}
@@ -274,13 +272,13 @@ export const TrustedBrands: React.FC = () => {
                           itemRefs.current[i] = el;
                         }}
                         onClick={() => selectService(i)}
-                        className={`brand-item py-3 sm:py-3.5 cursor-pointer transition-all duration-300 text-left ${
+                        className={`brand-item py-1.5 sm:py-2.5 lg:py-3.5 cursor-pointer transition-all duration-300 text-left ${
                           isActive
-                            ? "text-[#141416] opacity-100 translate-x-4 drop-shadow-sm font-bold"
+                            ? "text-[#141416] opacity-100 translate-x-2 sm:translate-x-4 drop-shadow-sm font-bold"
                             : "text-[#4A4658]/70 hover:text-[#141416]"
                         }`}
                       >
-                        <span className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight transition-all duration-200 inline-block py-1 leading-[1.2] ${
+                        <span className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight transition-all duration-200 inline-block py-0.5 sm:py-1 leading-[1.2] ${
                           isActive ? "font-bold text-[#141416]" : "font-medium text-[#4A4658]"
                         }`}>
                           {service.name}
@@ -294,7 +292,7 @@ export const TrustedBrands: React.FC = () => {
 
             {/* Right Column: Clean Ultra-Premium Service Card with Pure Cinematic Image */}
             <div className="lg:col-span-5 flex flex-col justify-center text-left lg:pl-6">
-              <div className="bg-white/95 backdrop-blur-2xl p-6 sm:p-7 rounded-3xl border border-[#141416]/10 shadow-[0_20px_50px_rgba(20,20,22,0.12)] transition-all duration-500 flex flex-col gap-4">
+              <div className="bg-white/95 backdrop-blur-2xl p-4 sm:p-7 rounded-3xl border border-[#141416]/10 shadow-[0_20px_50px_rgba(20,20,22,0.12)] transition-all duration-500 flex flex-col gap-3 sm:gap-4">
                 
                 {/* Visual Image Showcase on Card (Clean, No Overlay Pills) */}
                 <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-[#141416] shadow-md group">

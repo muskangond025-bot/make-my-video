@@ -137,7 +137,7 @@ export const Faq = () => {
 
           </div>
 
-          {/* Center Spine Element - Full Height matching entire card height */}
+          {/* Center Spine Element - Desktop Vertical (lg+) */}
           <div
             className="line-block hidden lg:flex flex-col items-center justify-between self-stretch h-auto min-h-full !bg-white border-r border-zinc-200/40 w-14 py-4 flex-shrink-0 z-10"
             style={{ backgroundColor: '#FFFFFF', minHeight: '100%', alignSelf: 'stretch' }}
@@ -159,6 +159,24 @@ export const Faq = () => {
               </div>
             </div>
             <div className="w-2 h-2 rounded-full bg-[#7567EE] shadow-sm mb-1 flex-shrink-0" />
+          </div>
+
+          {/* Center Spine Element - Mobile Horizontal (<lg) */}
+          <div className="line-block flex lg:hidden items-center justify-between px-5 py-3 !bg-white border-b border-zinc-200/40 w-full z-10 flex-shrink-0">
+            <div className="square-block is--faq !bg-[#7567EE] !text-white rounded-lg p-1.5 shadow-sm flex items-center justify-center w-7 h-7 flex-shrink-0">
+              <div className="icon-embed-small w-embed">
+                <svg width="15" height="15" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M33.7734 22.3427L41.9995 20.9997L33.7734 19.6573C27.9031 18.6985 23.3015 14.0964 22.3427 8.22612L20.9997 0L19.6567 8.22612C18.6985 14.0964 14.0964 18.6985 8.22612 19.6573L0 20.9997L8.22612 22.3427C14.0964 23.301 18.6985 27.9031 19.6567 33.7739L20.9997 42L22.3427 33.7739C23.3015 27.9031 27.9031 23.301 33.7734 22.3427Z" fill="currentColor" />
+                </svg>
+              </div>
+            </div>
+            <div className="vertical-line !bg-transparent flex-1 flex items-center justify-center mx-3 relative h-4 overflow-hidden">
+              <div className="absolute inset-x-0 h-[1px] bg-zinc-300" />
+              <div className="text-[9px] font-mono font-bold tracking-[0.22em] uppercase text-zinc-500 bg-white px-2 relative z-10 select-none whitespace-nowrap">
+                FREQUENTLY ASKED QUESTIONS
+              </div>
+            </div>
+            <div className="w-2 h-2 rounded-full bg-[#7567EE] shadow-sm flex-shrink-0" />
           </div>
 
           {/* Right Side: Accordion Questions list - Compact Height */}

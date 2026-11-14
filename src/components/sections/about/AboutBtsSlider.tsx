@@ -158,6 +158,8 @@ export const AboutBtsSlider: React.FC = () => {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 640) return;
+
     const deck = deckRef.current;
     if (!deck) return;
 
@@ -287,10 +289,10 @@ export const AboutBtsSlider: React.FC = () => {
             +
           </span>
 
-          {/* Stage Container: Cards Deck Area */}
+          {/* Stage Container: Desktop Cards Deck Area (Fanned 3D GSAP) */}
           <div
             ref={deckRef}
-            className="relative z-10 w-full max-w-7xl mx-auto h-[380px] sm:h-[440px] lg:h-[480px] cursor-pointer flex items-center justify-center overflow-visible"
+            className="hidden sm:flex relative z-10 w-full max-w-7xl mx-auto h-[380px] sm:h-[440px] lg:h-[480px] cursor-pointer items-center justify-center overflow-visible"
           >
             {BTS_CLIPS.map((clip, i) => {
               const isMuted = mutedStates[clip.id] ?? true;
@@ -354,6 +356,48 @@ export const AboutBtsSlider: React.FC = () => {
                       {/* Title at Bottom Only */}
                       <div className="absolute bottom-3.5 left-4 right-4 z-20 pointer-events-none">
                         <h3 className="text-xs sm:text-sm font-semibold text-white tracking-tight drop-shadow-md">
+                          {clip.title}
+                        </h3>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Stage Container: Mobile Swipeable Carousel Reel (Phone view: clean horizontal swipe with full card access) */}
+          <div className="flex sm:hidden overflow-x-auto snap-x snap-mandatory scrollbar-none gap-4 px-1 py-4 relative z-10 w-full">
+            {BTS_CLIPS.map((clip) => {
+              const isMuted = mutedStates[clip.id] ?? true;
+              return (
+                <div
+                  key={clip.id}
+                  onClick={() => setActiveModalClip(clip)}
+                  className="relative flex-shrink-0 w-[240px] aspect-[16/11] snap-center select-none cursor-pointer"
+                >
+                  <div className="relative w-full h-full rounded-[20px] p-2 bg-[#0F0F13] border border-white/20 shadow-xl flex flex-col justify-between overflow-hidden">
+                    <div className="relative w-full h-full rounded-[14px] overflow-hidden bg-black shadow-inner">
+                      <video
+                        src={clip.videoUrl}
+                        autoPlay
+                        loop
+                        muted={isMuted}
+                        playsInline
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
+                      <div className="absolute top-2.5 right-2.5 z-20">
+                        <button
+                          onClick={(e) => toggleSound(clip.id, e)}
+                          className="p-1.5 rounded-full bg-black/60 backdrop-blur-md text-white/90 hover:text-white hover:bg-[#7567EE] transition-colors shadow-sm cursor-pointer"
+                          title={isMuted ? "Unmute" : "Mute"}
+                        >
+                          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                      <div className="absolute bottom-2.5 left-3.5 right-3.5 z-20 pointer-events-none">
+                        <h3 className="text-xs font-semibold text-white tracking-tight drop-shadow-md">
                           {clip.title}
                         </h3>
                       </div>

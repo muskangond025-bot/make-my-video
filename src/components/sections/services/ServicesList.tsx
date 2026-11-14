@@ -59,6 +59,33 @@ export const ServicesList: React.FC<ServicesListProps> = ({ searchQuery = "" }) 
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Mobile horizontal swipe gesture: converts horizontal drag into scroll advancement
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (typeof window !== "undefined" && window.innerWidth < 768 && e.touches.length === 1) {
+      touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!touchStartRef.current || e.touches.length !== 1) return;
+    const currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
+    const deltaX = touchStartRef.current.x - currentX;
+    const deltaY = touchStartRef.current.y - currentY;
+
+    // If swipe is primarily horizontal on mobile, drive the scroll window
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 4) {
+      window.scrollBy({ top: deltaX * 1.5, behavior: "auto" });
+      touchStartRef.current = { x: currentX, y: currentY };
+    }
+  };
+
+  const handleTouchEnd = () => {
+    touchStartRef.current = null;
+  };
+
   const filteredServices = ALL_SERVICES_CATALOG.filter((item) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
@@ -150,7 +177,12 @@ export const ServicesList: React.FC<ServicesListProps> = ({ searchQuery = "" }) 
         </div>
 
         {/* Dumemearts Card-Container Frame in Light Theme */}
-        <div className="w-[95%] sm:w-[94%] max-w-[1480px] mx-auto h-[68vh] min-h-[500px] rounded-[2.5rem] sm:rounded-[3.2rem] border border-[#141416]/15 bg-white/85 backdrop-blur-sm flex items-center justify-start overflow-hidden relative shadow-xl">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          className="w-[95%] sm:w-[94%] max-w-[1480px] mx-auto h-[68vh] min-h-[500px] rounded-[2.5rem] sm:rounded-[3.2rem] border border-[#141416]/15 bg-white/85 backdrop-blur-sm flex items-center justify-start overflow-hidden relative shadow-xl"
+        >
           
           {/* Background Concentric Radial Rings (Subtle Light Wireframe) */}
           <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-20">

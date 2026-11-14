@@ -102,7 +102,7 @@ export const AboutHero: React.FC = () => {
         {/* ========================================================================= */}
         <div
           ref={canvasRef}
-          className="relative w-full h-[68vh] sm:h-[78vh] md:h-[84vh] lg:h-[88vh] rounded-[28px] sm:rounded-[40px] md:rounded-[48px] overflow-hidden bg-[#141416] shadow-[0_30px_90px_rgba(20,20,22,0.22)] border border-[#141416]/10"
+          className="relative w-full h-[70vh] sm:h-[78vh] md:h-[84vh] lg:h-[88vh] min-h-[500px] sm:min-h-[580px] rounded-[28px] sm:rounded-[40px] md:rounded-[48px] overflow-hidden bg-[#141416] shadow-[0_30px_90px_rgba(20,20,22,0.22)] border border-[#141416]/10"
         >
           {/* Continuous Genuine Video Playing Background */}
           <div
@@ -124,7 +124,7 @@ export const AboutHero: React.FC = () => {
           </div>
 
           {/* Clean Cinematic Gradient Overlay for Optimal Text Contrast */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/40 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/75 pointer-events-none" />
 
           {/* Film Grain Texture Accent */}
           <div
@@ -139,30 +139,30 @@ export const AboutHero: React.FC = () => {
           {/* ----------------------------------------------------------------------- */}
           {/* FOREGROUND HERO CONTENT OVERLAYING THE PLAYING VIDEO                    */}
           {/* ----------------------------------------------------------------------- */}
-          <div className="absolute inset-0 z-20 flex flex-col justify-between p-6 sm:p-10 md:p-14 lg:p-16 pointer-events-none">
+          <div className="absolute inset-0 z-20 flex flex-col justify-between p-5 xs:p-6 sm:p-10 md:p-14 lg:p-16 pointer-events-none">
             
-            {/* TOP/MIDDLE: PROFESSIONAL ABOUT US JOURNEY HEADLINE & SUBHEAD */}
-            <div ref={headlineRef} className="flex flex-col max-w-5xl pt-2 sm:pt-4">
+            {/* TOP/MIDDLE: PROFESSIONAL ABOUT US JOURNEY HEADLINE & SUBHEAD - PUSHED DOWNWARD FOR PHONE */}
+            <div ref={headlineRef} className="flex flex-col max-w-5xl pt-16 sm:pt-4">
               
 
               {/* Main Headline Line 1 */}
-              <div className="overflow-hidden py-0.5 sm:py-1">
-                <h1
-                  className="kinetic-line font-humane text-white text-[12vw] sm:text-[9.5vw] md:text-[8vw] lg:text-[7.2vw] leading-[0.82] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
+              <div className="overflow-hidden py-1">
+                <div
+                  className="kinetic-line font-humane text-white text-[9.5vw] sm:text-[7.5vw] md:text-[6.5vw] lg:text-[5.5vw] leading-[0.9] sm:leading-[0.85] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
                   style={{
                     fontFamily: "'Humane', sans-serif",
                     fontWeight: 500,
                     letterSpacing: "0.03em",
                   }}
                 >
-                  THE MAKE MY VID JOURNEY
-                </h1>
+                  THE MAKE MY VID <span className="block sm:inline">JOURNEY</span>
+                </div>
               </div>
 
               {/* Main Headline Line 2 in Electric Lime Brand Color */}
-              <div className="overflow-hidden py-0.5 sm:py-1">
+              <div className="overflow-hidden py-1">
                 <span
-                  className="kinetic-line font-humane text-[#D5FF3F] text-[12vw] sm:text-[9.5vw] md:text-[8vw] lg:text-[7.2vw] leading-[0.82] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
+                  className="kinetic-line font-humane text-[#D5FF3F] text-[7vw] sm:text-[5.5vw] md:text-[4.5vw] lg:text-[3.8vw] leading-[0.9] sm:leading-[0.85] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
                   style={{
                     fontFamily: "'Humane', sans-serif",
                     fontWeight: 500,
@@ -174,8 +174,8 @@ export const AboutHero: React.FC = () => {
               </div>
 
               {/* Professional Editorial Subheading */}
-              <div className="overflow-hidden pt-4 sm:pt-6 max-w-3xl">
-                <p className="kinetic-line typo-body text-white/95 leading-relaxed font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+              <div className="overflow-hidden pt-3 sm:pt-6 max-w-3xl">
+                <p className="kinetic-line typo-body text-white/95 text-xs sm:text-sm md:text-base max-w-[290px] sm:max-w-3xl leading-relaxed font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   What began as a solo passion for cinematic editing by founder Rohan Joshi has grown into a globally recognized video production house. Today, we craft high-retention commercial films, visionary brand campaigns, and cultural visual stories for ambitious brands worldwide.
                 </p>
               </div>

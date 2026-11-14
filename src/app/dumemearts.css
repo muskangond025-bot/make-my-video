@@ -12874,7 +12874,8 @@ figcaption {
     --_typography---font-size--h6\<deleted\|variable-899b658e-627d-275d-3b16-36c335f9a13c\>: var(--_general---general-sizes--1rem);
   }
 
-  h1 {
+  /* h1 global override removed to prevent breaking page heroes */
+  .heading-style-h1 {
     font-size: var(--_general---general-sizes--7-5rem);
   }
 

@@ -74,7 +74,7 @@ export const ServicesHero: React.FC = () => {
       {/* 70% Viewport Height Banner Stage with Ken Burns Horizon Pan */}
       <div
         ref={stageRef}
-        className="relative w-full h-[70vh] min-h-[480px] max-h-[620px] rounded-[32px] sm:rounded-[36px] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.18)] will-change-transform"
+        className="relative w-full h-[65vh] sm:h-[70vh] min-h-[440px] sm:min-h-[480px] max-h-[620px] rounded-[28px] sm:rounded-[36px] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.18)] will-change-transform"
       >
         {/* Full-Width Background Cinema Image */}
         <div ref={imageRef} className="absolute inset-0 w-[110%] -left-[5%] h-full will-change-transform">
@@ -86,20 +86,20 @@ export const ServicesHero: React.FC = () => {
             className="object-cover object-center"
             sizes="100vw"
           />
-          {/* Top-Left Biased Gradient Scrim for Top-Left Heading Readability */}
-          <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-black/55 to-black/25" />
+          {/* Top-to-Bottom Biased Gradient Scrim for Top-Left Heading Readability */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/60 to-black/35" />
         </div>
 
-        {/* Minimal Editorial Content Layer - Top-Left Corner Aligned */}
-        <div className="absolute inset-0 z-10 flex flex-col justify-start items-start p-8 sm:p-12 md:p-14 text-white">
+        {/* Minimal Editorial Content Layer - Refined Editorial Layout */}
+        <div className="absolute inset-0 z-10 flex flex-col justify-start items-start pt-16 sm:pt-14 md:pt-16 px-6 sm:px-12 md:px-14 pb-6 text-white">
           <div ref={textRef} className="max-w-3xl text-left">
-            <h1 className="font-serif italic text-white/90 text-3xl sm:text-5xl md:text-6xl leading-none mb-2.5 drop-shadow-md">
+            <div className="font-serif italic text-white/80 text-xs sm:text-sm md:text-base lg:text-lg leading-tight mb-2 drop-shadow-md tracking-widest uppercase">
               CAPABILITIES &
-            </h1>
-            <div className="font-heading font-black uppercase text-white text-4xl sm:text-6xl md:text-7xl tracking-tight leading-none drop-shadow-lg">
-              PRODUCTION <span className="text-[#7567EE]">SOLUTIONS</span>
             </div>
-            <p className="mt-4 sm:mt-5 text-white/80 font-sans text-xs sm:text-sm md:text-base max-w-xl leading-relaxed drop-shadow-md">
+            <h1 className="font-heading font-black uppercase text-white text-[22px] sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-[1.1] sm:leading-none drop-shadow-lg">
+              PRODUCTION <span className="text-[#7567EE] block sm:inline">SOLUTIONS</span>
+            </h1>
+            <p className="mt-3.5 sm:mt-5 text-white/75 font-sans text-xs sm:text-sm md:text-base max-w-[280px] sm:max-w-xl leading-relaxed drop-shadow-md">
               From on-ground multi-camera crews deployed across 50+ cities to remote cloud post-production suites engineered for high-stakes speed and tier-1 reliability.
             </p>
           </div>

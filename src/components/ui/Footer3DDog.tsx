@@ -8,9 +8,7 @@ interface Footer3DDogProps {
   onJoinUs?: () => void;
 }
 
-export const Footer3DDog: React.FC<Footer3DDogProps> = ({
-  onJoinUs,
-}) => {
+export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -43,14 +41,14 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.05;
 
-    // 2. Outdoor Natural Sun & Skylight for Light Theme Footer
-    const ambientLight = new THREE.AmbientLight(0xfffaf4, 1.25);
+    // 2. Soft Outdoor Sunlight & Skylight (Balanced, No Blowout)
+    const ambientLight = new THREE.AmbientLight(0xfff6ec, 0.85);
     scene.add(ambientLight);
 
     // Warm Sun Key Light casting crisp contact shadows directly beneath paws onto the floor
-    const keyLight = new THREE.DirectionalLight(0xfff3e2, 2.6);
+    const keyLight = new THREE.DirectionalLight(0xffeedd, 1.45);
     keyLight.position.set(2.0, 7.8, 2.8);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 2048;
@@ -66,21 +64,21 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
     scene.add(keyLight);
 
     // Warm Golden Sunlight Backlight / Rim Kicker
-    const sunRimLight = new THREE.DirectionalLight(0xffe8cf, 1.8);
+    const sunRimLight = new THREE.DirectionalLight(0xffdfba, 0.95);
     sunRimLight.position.set(-6, 3.5, -4);
     scene.add(sunRimLight);
 
     // Warm Ambient Fill Light
-    const amberFill = new THREE.PointLight(0xf5dfc8, 1.3, 15);
+    const amberFill = new THREE.PointLight(0xf5dfc8, 0.65, 15);
     amberFill.position.set(2.5, 0.6, 3);
     scene.add(amberFill);
 
     // Warm Floor Ground Bounce Light
-    const groundBounce = new THREE.DirectionalLight(0xe8ddcc, 0.85);
+    const groundBounce = new THREE.DirectionalLight(0xe8ddcc, 0.45);
     groundBounce.position.set(0, -3.5, 2);
     scene.add(groundBounce);
 
-    // Distant atmospheric horizon fog only (set far away so dog is NEVER obscured or blurred)
+    // Distant atmospheric horizon fog only
     scene.fog = new THREE.Fog(0xEAE3DB, 16.0, 32.0);
 
     // 3. Tactile 3D Ground / Floor Plane in exact #EAE3DB tone with architectural tile grid
@@ -101,12 +99,12 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
     floorMesh.position.set(0, -1.185, 0.4);
     scene.add(floorMesh);
 
-    // Dedicated Full-Width "MAKE MY VID" Floor Typography Plane (All alphabets 100% visible)
+    // Dedicated Full-Width "MAKE MY VID" Floor Typography Plane (Unified in 3D Space)
     const textTexture = textureLoader.load("/textures/floor_makemyvid_text.png?v=floor-txt-v3");
     textTexture.colorSpace = THREE.SRGBColorSpace;
     textTexture.anisotropy = 8;
 
-    const TEXT_ASPECT = 1837 / 220; // Exact aspect ratio of crisp "MAKE  MY  VID" banner
+    const TEXT_ASPECT = 1837 / 220; // Exact aspect ratio of crisp "MAKE MY VID" banner
     const textGeo = new THREE.PlaneGeometry(1, 1);
     const textMat = new THREE.MeshBasicMaterial({
       map: textTexture,
@@ -121,11 +119,9 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
     textMesh.position.set(0, -1.183, 0.72);
     scene.add(textMesh);
 
-    // Dynamically calculate text size so "MAKE MY VID" spans full width as marked by user (~95% viewport width)
     const updateTextPlaneSize = (w: number, h: number) => {
       const vHeight = 2 * (camera.position.z - 0.72) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const vWidth = vHeight * (w / h);
-      // Spans full width marked in user's image (~95% of viewport width)
       const targetWidth = vWidth * 0.95;
       const targetHeight = targetWidth / TEXT_ASPECT;
       textMesh.scale.set(targetWidth, targetHeight, 1);
@@ -153,7 +149,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       ctx.save();
       ctx.scale(1.0, 0.55);
       const grad = ctx.createRadialGradient(256, 230, 20, 256, 230, 210);
-      grad.addColorStop(0, "rgba(18, 12, 8, 0.72)"); // dark contact core under belly & paws
+      grad.addColorStop(0, "rgba(18, 12, 8, 0.72)");
       grad.addColorStop(0.35, "rgba(22, 16, 12, 0.48)");
       grad.addColorStop(0.70, "rgba(35, 25, 18, 0.16)");
       grad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
@@ -190,16 +186,18 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
     const initialQuats: Record<string, THREE.Quaternion> = {};
     const initialPositions: Record<string, THREE.Vector3> = {};
 
-    // 5. Load Authentic Rigged Golden Retriever Model
+    // 5. Load Rigged Golden Retriever Model with Correct GLTF Alignment
     const loader = new GLTFLoader();
 
-    // High-resolution photorealistic fur diffuse & normal maps matching Golden Retriever reference photo
-    const furDiffuse = textureLoader.load("/textures/dog_diffuse.jpg?v=golden-v4");
+    // High-resolution photorealistic fur diffuse & normal maps matching Sketchfab Golden Retriever
+    const furDiffuse = textureLoader.load("/textures/dog_diffuse.jpg?v=golden-sketchfab-v5");
     furDiffuse.colorSpace = THREE.SRGBColorSpace;
+    furDiffuse.flipY = false; // Critical: GLTF 2.0 UV alignment
     furDiffuse.wrapS = THREE.RepeatWrapping;
     furDiffuse.wrapT = THREE.RepeatWrapping;
 
     const furNormal = textureLoader.load("/textures/glb_extracted/NormalMap.png");
+    furNormal.flipY = false; // Critical: GLTF 2.0 UV alignment
     furNormal.wrapS = THREE.RepeatWrapping;
     furNormal.wrapT = THREE.RepeatWrapping;
 
@@ -210,7 +208,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
 
         const model = gltf.scene;
 
-        // Scale FIRST so bounding box calculations and paw contact points are 100% accurate!
+        // Exact preserved scale (not too big, not too small)
         const TARGET_SCALE = 7.5;
         model.scale.set(TARGET_SCALE, TARGET_SCALE, TARGET_SCALE);
         model.updateMatrixWorld(true);
@@ -219,7 +217,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
         const box = new THREE.Box3().setFromObject(model);
         const center = box.getCenter(new THREE.Vector3());
         model.position.x = -center.x;
-        model.position.y = -box.min.y - 0.015; // Paw pads firmly touch floor without floating gap
+        model.position.y = -box.min.y - 0.015; // Paw pads firmly touch floor without gap
         model.position.z = -center.z;
 
         // Enhance PBR materials: rich multi-tonal fur, specular sheen, and deep normal depth
@@ -230,26 +228,24 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
             mesh.receiveShadow = true;
 
             if (mesh.material) {
-              // Create photorealistic fur material preserving 100% authentic photographic coat colors
               const enhancedMat = new THREE.MeshStandardMaterial({
-                map: furDiffuse, // Authentic Golden Retriever diffuse with black leather nose, dark eyes & paw pads
-                normalMap: furNormal, // High-resolution authentic muscle & fur normal map
-                normalScale: new THREE.Vector2(1.35, 1.35), // Crisp hair strand and anatomy definition
-                roughness: 0.58, // Natural coat with healthy canine sheen
-                metalness: 0.0,  // Zero metalness on biological fur
+                map: furDiffuse,
+                normalMap: furNormal,
+                normalScale: new THREE.Vector2(1.25, 1.25),
+                roughness: 0.62,
+                metalness: 0.0,
                 color: new THREE.Color(0xffffff),
-                fog: false, // Critical: ensures dog is 100% razor-sharp with ZERO beige fog blur
+                fog: false,
               });
 
-              // Subtle natural sun rim light catching hair follicles matching reference photo
+              // Subtle natural sun rim light catching hair follicles
               enhancedMat.onBeforeCompile = (shader) => {
                 shader.fragmentShader = shader.fragmentShader.replace(
                   "#include <dithering_fragment>",
                   `
                   #include <dithering_fragment>
-                  // Soft natural sun rim highlight on golden coat silhouette
                   float fresnel = pow(1.0 - max(dot(vNormal, normalize(-vViewPosition)), 0.0), 3.0);
-                  gl_FragColor.rgb += vec3(0.40, 0.26, 0.12) * fresnel * 0.30;
+                  gl_FragColor.rgb += vec3(0.48, 0.32, 0.16) * fresnel * 0.35;
                   `
                 );
               };
@@ -259,7 +255,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
             }
           }
 
-          // Cache skeletal bones and initial rest transforms
           if ((child as THREE.Bone).isBone) {
             const bone = child as THREE.Bone;
             bones[bone.name] = bone;
@@ -277,11 +272,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       }
     );
 
-    // 5. Cursor Tracking & Kinematics Engine with Floor Plane Raycasting
-    const raycaster = new THREE.Raycaster();
-    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.185);
-    const floorIntersect = new THREE.Vector3();
-
+    // 6. Cursor Tracking & Kinematics Engine with Floor Plane Raycasting
     const targetPos = {
       x: 0,
       y: -1.185,
@@ -326,12 +317,10 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       currentPos.normX = normX;
       currentPos.normY = normY;
 
-      // Dynamically calculate safe visible horizontal bounds at dog depth (z = 0.3)
       const vHeightAtDog = 2 * (camera.position.z - 0.3) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const vWidthAtDog = vHeightAtDog * camera.aspect;
       const maxDogX = Math.max(2.4, (vWidthAtDog / 2) - 1.2);
 
-      // Responsive 3D stage position across full width & depth within safe visible frustum
       targetPos.x = THREE.MathUtils.clamp(normX * maxDogX, -maxDogX, maxDogX);
       targetPos.z = THREE.MathUtils.clamp(0.35 - (normY * 0.95), -0.85, 1.35);
       targetPos.y = -1.185;
@@ -350,18 +339,12 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
     document.addEventListener("mouseleave", handlePointerLeave);
     window.addEventListener("blur", handlePointerLeave);
 
-    // Anatomical bone rotation vectors matching GLTF skeletal bind pose
     const AXIS_X = new THREE.Vector3(1, 0, 0);
     const AXIS_INV_X = new THREE.Vector3(-1, 0, 0);
     const AXIS_Z = new THREE.Vector3(0, 0, 1);
     const AXIS_Y = new THREE.Vector3(0, 1, 0);
 
-    // Helper to rotate a bone around an exact axis in its parent space
-    const rotateBoneAxis = (
-      name: string,
-      axis: THREE.Vector3,
-      angle: number
-    ) => {
+    const rotateBoneAxis = (name: string, axis: THREE.Vector3, angle: number) => {
       const bone = bones[name];
       const q0 = initialQuats[name];
       if (!bone || !q0) return;
@@ -369,23 +352,15 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       bone.quaternion.copy(q0).premultiply(delta);
     };
 
-    // Helper to rotate a bone around Euler angles
-    const rotateBoneEuler = (
-      name: string,
-      pitch: number,
-      yaw: number = 0,
-      roll: number = 0
-    ) => {
+    const rotateBoneEuler = (name: string, pitch: number, yaw: number = 0, roll: number = 0) => {
       const bone = bones[name];
       const q0 = initialQuats[name];
       if (!bone || !q0) return;
-      const delta = new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(pitch, yaw, roll)
-      );
+      const delta = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll));
       bone.quaternion.copy(q0).premultiply(delta);
     };
 
-    // 6. Smooth Animation Render Loop with Continuous Locomotion Blending
+    // 7. Smooth Animation Render Loop with Continuous Locomotion Blending
     let animId: number;
     let lastTime = performance.now();
 
@@ -395,18 +370,16 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
       lastTime = currentTime;
 
-      // Check if user actively moved cursor recently
       if (isUserControlling && currentTime - lastMouseMoveTime > 3000) {
         isUserControlling = false;
       }
 
-      // If user is idle, dog naturally roams and paces gracefully across the stage
       if (!isUserControlling) {
         const vHeightAtDog = 2 * (camera.position.z - 0.3) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
         const vWidthAtDog = vHeightAtDog * camera.aspect;
         const maxDogX = Math.max(2.4, (vWidthAtDog / 2) - 1.2);
 
-        const roamTime = currentTime * 0.00072; // ~20% faster leisurely pacing
+        const roamTime = currentTime * 0.00072;
         targetPos.x = Math.sin(roamTime) * (maxDogX * 0.65);
         targetPos.z = 0.35 + Math.cos(roamTime * 1.5) * 0.55;
         currentPos.normX = targetPos.x / maxDogX;
@@ -416,17 +389,15 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       const dz = targetPos.z - currentPos.z;
       const dist = Math.hypot(dx, dz);
 
-      // --- ELEGANT CANINE WALKING KINEMATICS (~20% FASTER & MORE RESPONSIVE) ---
-      const MAX_WALK_SPEED = 2.45; // ~22% faster natural canine walking speed
-      const ACCELERATION = 3.3;   // Snappy, responsive acceleration into walk
-      const DECELERATION = 4.2;   // Crisp deceleration into stop
-      const STOP_RADIUS = 0.10;   // Arrival threshold
-      const SLOW_RADIUS = 1.35;   // Gentle ease-down zone
+      const MAX_WALK_SPEED = 2.45;
+      const ACCELERATION = 3.3;
+      const DECELERATION = 4.2;
+      const STOP_RADIUS = 0.10;
+      const SLOW_RADIUS = 1.35;
 
       let desiredSpeed = 0;
       if (dist > STOP_RADIUS) {
         if (dist < SLOW_RADIUS) {
-          // Smooth ease-out deceleration curve near cursor
           const t = dist / SLOW_RADIUS;
           desiredSpeed = MAX_WALK_SPEED * (t * (2 - t));
         } else {
@@ -434,14 +405,12 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
         }
       }
 
-      // Smoothly ramp speed toward desired speed (no speed spikes or jumps)
       if (currentPos.speed < desiredSpeed) {
         currentPos.speed = Math.min(desiredSpeed, currentPos.speed + ACCELERATION * dt);
       } else {
         currentPos.speed = Math.max(desiredSpeed, currentPos.speed - DECELERATION * dt);
       }
 
-      // Integrate position at steady walking pace
       if (currentPos.speed > 0.01 && dist > 0.02) {
         const moveDist = Math.min(currentPos.speed * dt, dist);
         const dirX = dx / dist;
@@ -451,17 +420,11 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       }
       currentPos.y = -1.185;
 
-      // Locomotion weight (blends from 0 at idle to 1 at full walk)
       const targetWeight = THREE.MathUtils.clamp(currentPos.speed / (MAX_WALK_SPEED * 0.75), 0.0, 1.0);
-      currentPos.locomotionWeight = THREE.MathUtils.damp(
-        currentPos.locomotionWeight,
-        targetWeight,
-        7.5,
-        dt
-      );
+      currentPos.locomotionWeight = THREE.MathUtils.damp(currentPos.locomotionWeight, targetWeight, 7.5, dt);
       const lw = currentPos.locomotionWeight;
 
-      // Smooth 3D Heading & Body Turning in direction of motion (natural dog turn without snapping)
+      // Turning heading
       let targetHeading = currentPos.rotationY;
       if (dist > 0.20 && currentPos.speed > 0.08) {
         const moveAngle = Math.atan2(dx, dz);
@@ -477,179 +440,91 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
         targetHeading = currentPos.rotationY + diff;
       }
 
-      currentPos.rotationY = THREE.MathUtils.damp(
-        currentPos.rotationY,
-        targetHeading,
-        6.2, // Faster, responsive body turns
-        dt
-      );
+      currentPos.rotationY = THREE.MathUtils.damp(currentPos.rotationY, targetHeading, 6.2, dt);
 
-      // Subtle banking roll into turns
       const moveSign = dx > 0 ? 1 : -1;
       const targetBank = -moveSign * 0.05 * lw;
       currentPos.rotationZ = THREE.MathUtils.damp(currentPos.rotationZ, targetBank, 5.5, dt);
-      currentPos.turnYaw = THREE.MathUtils.damp(
-        currentPos.turnYaw,
-        (targetHeading - currentPos.rotationY) * 0.25,
-        5.5,
-        dt
-      );
+      currentPos.turnYaw = THREE.MathUtils.damp(currentPos.turnYaw, (targetHeading - currentPos.rotationY) * 0.25, 5.5, dt);
 
-      // --- 1. VELOCITY-MATCHED STRIDE CADENCE (~20% FASTER STEPS TO MATCH SPEED) ---
       if (currentPos.speed > 0.04) {
         currentPos.trotPhase += (currentPos.speed * 2.16 + 1.44) * 2.2 * dt;
       }
-      currentPos.wagPhase += dt * 5.0; // ~20% faster happy tail wag
-      currentPos.breathPhase += dt * 2.6; // ~18% livelier breathing
+      currentPos.wagPhase += dt * 5.0;
+      currentPos.breathPhase += dt * 2.6;
 
       const p = currentPos.trotPhase;
       const legSwing = 0.44 * lw;
       const kneeBend = 0.54 * lw;
       const ankleBend = 0.22 * lw;
 
-      // --- REAL QUADRUPED DIAGONAL TROT LOCOMOTION ---
-      // 1. Diagonal A: Front-Left & Rear-Right
+      // Quadruped diagonal trot
       rotateBoneAxis("Dog_l_FrontLeg_HipSHJnt", AXIS_X, Math.sin(p) * legSwing);
-      rotateBoneAxis(
-        "Dog_l_FrontLeg_KneeSHJnt",
-        AXIS_INV_X,
-        Math.max(0, Math.cos(p)) * kneeBend
-      );
-      rotateBoneAxis(
-        "Dog_l_FrontLeg_AnkleSHJnt",
-        AXIS_INV_X,
-        Math.max(0, Math.cos(p)) * ankleBend
-      );
+      rotateBoneAxis("Dog_l_FrontLeg_KneeSHJnt", AXIS_INV_X, Math.max(0, Math.cos(p)) * kneeBend);
+      rotateBoneAxis("Dog_l_FrontLeg_AnkleSHJnt", AXIS_INV_X, Math.max(0, Math.cos(p)) * ankleBend);
 
       rotateBoneAxis("Dog_r_HindLeg_HipSHJnt", AXIS_Z, Math.sin(p) * legSwing);
-      rotateBoneAxis(
-        "Dog_r_HindLeg_Knee1SHJnt",
-        AXIS_INV_X,
-        Math.max(0, Math.cos(p)) * kneeBend
-      );
-      rotateBoneAxis(
-        "Dog_r_HindLeg_AnkleSHJnt",
-        AXIS_INV_X,
-        Math.max(0, -Math.sin(p)) * 0.32 * lw
-      );
+      rotateBoneAxis("Dog_r_HindLeg_Knee1SHJnt", AXIS_INV_X, Math.max(0, Math.cos(p)) * kneeBend);
+      rotateBoneAxis("Dog_r_HindLeg_AnkleSHJnt", AXIS_INV_X, Math.max(0, -Math.sin(p)) * 0.32 * lw);
 
-      // 2. Diagonal B: Front-Right & Rear-Left (180° out of phase)
       rotateBoneAxis("Dog_r_FrontLeg_HipSHJnt", AXIS_X, Math.sin(p + Math.PI) * legSwing);
-      rotateBoneAxis(
-        "Dog_r_FrontLeg_KneeSHJnt",
-        AXIS_INV_X,
-        Math.max(0, Math.cos(p + Math.PI)) * kneeBend
-      );
-      rotateBoneAxis(
-        "Dog_r_FrontLeg_AnkleSHJnt",
-        AXIS_INV_X,
-        Math.max(0, Math.cos(p + Math.PI)) * ankleBend
-      );
+      rotateBoneAxis("Dog_r_FrontLeg_KneeSHJnt", AXIS_INV_X, Math.max(0, Math.cos(p + Math.PI)) * kneeBend);
+      rotateBoneAxis("Dog_r_FrontLeg_AnkleSHJnt", AXIS_INV_X, Math.max(0, Math.cos(p + Math.PI)) * ankleBend);
 
       rotateBoneAxis("Dog_l_HindLeg_HipSHJnt", AXIS_Z, Math.sin(p + Math.PI) * legSwing);
-      rotateBoneAxis(
-        "Dog_l_HindLeg_Knee1SHJnt",
-        AXIS_INV_X,
-        Math.max(0, Math.cos(p + Math.PI)) * kneeBend
-      );
-      rotateBoneAxis(
-        "Wolf_l_HindLeg_AnkleSHJnt",
-        AXIS_INV_X,
-        Math.max(0, -Math.sin(p + Math.PI)) * 0.32 * lw
-      );
+      rotateBoneAxis("Dog_l_HindLeg_Knee1SHJnt", AXIS_INV_X, Math.max(0, Math.cos(p + Math.PI)) * kneeBend);
+      rotateBoneAxis("Wolf_l_HindLeg_AnkleSHJnt", AXIS_INV_X, Math.max(0, -Math.sin(p + Math.PI)) * 0.32 * lw);
 
-      // --- 2. SMOOTH HARMONIC SUSPENSION BOUNCE (Zero Discontinuities / Zero Jerks) ---
-      // Harmonic sinusoidal bounce at double gait frequency without sharp cusps
+      // Spine & harmonic bounce
       const strideBounce = -Math.sin(p * 2) * 0.024 * lw;
       const breathBounce = Math.sin(currentPos.breathPhase) * 0.006 * (1.0 - lw);
 
       if (bones["DogROOTSHJnt"] && initialPositions["DogROOTSHJnt"]) {
-        bones["DogROOTSHJnt"].position.y =
-          initialPositions["DogROOTSHJnt"].y + strideBounce + breathBounce;
+        bones["DogROOTSHJnt"].position.y = initialPositions["DogROOTSHJnt"].y + strideBounce + breathBounce;
       }
 
-      // Smooth chest pitch (rotational pitch without translational dislocation)
-      const chestPitch = Math.cos(p * 2) * 0.022 * lw;
-      rotateBoneAxis("Dog_Spine_TopSHJnt", AXIS_X, chestPitch);
+      rotateBoneAxis("Dog_Spine_TopSHJnt", AXIS_X, Math.cos(p * 2) * 0.022 * lw);
+      rotateBoneAxis("DogROOTSHJnt", AXIS_Y, Math.sin(p) * 0.08 * lw);
+      rotateBoneAxis("Dog_Spine_TopSHJnt", AXIS_Y, -Math.sin(p) * 0.06 * lw);
 
-      // --- 3. LATERAL SPINE & PELVIS S-CURVE ---
-      const pelvisYaw = Math.sin(p) * 0.08 * lw;
-      const spineChestYaw = -Math.sin(p) * 0.06 * lw;
-      rotateBoneAxis("DogROOTSHJnt", AXIS_Y, pelvisYaw);
-      rotateBoneAxis("Dog_Spine_TopSHJnt", AXIS_Y, spineChestYaw);
-
-      // --- 4. TAIL PHYSICS WITH INERTIA & TURN COUNTERBALANCE ---
-      const tailBones = [
-        "Dog_Tail_01_02SHJnt",
-        "Dog_Tail_01_03SHJnt",
-        "Dog_Tail_01_04SHJnt",
-        "Dog_Tail_01_05SHJnt",
-      ];
+      // Dynamic tail wag
+      const tailBones = ["Dog_Tail_01_02SHJnt", "Dog_Tail_01_03SHJnt", "Dog_Tail_01_04SHJnt", "Dog_Tail_01_05SHJnt"];
       const idleTailWag = Math.sin(currentPos.wagPhase * 2.5) * 0.18 * (1.0 - lw);
 
       tailBones.forEach((tName, i) => {
         const lag = i * 0.18;
-        const dynamicTailWag =
-          Math.sin(p - 0.4 - lag) * 0.20 * lw +
-          currentPos.turnYaw * 0.22 * (1.0 + i * 0.15) * lw;
-        rotateBoneAxis(
-          tName,
-          AXIS_Y,
-          dynamicTailWag + idleTailWag * (1.0 + i * 0.2)
-        );
+        const dynamicTailWag = Math.sin(p - 0.4 - lag) * 0.20 * lw + currentPos.turnYaw * 0.22 * (1.0 + i * 0.15) * lw;
+        rotateBoneAxis(tName, AXIS_Y, dynamicTailWag + idleTailWag * (1.0 + i * 0.2));
       });
 
-      // Joyous Open Panting Jaw
+      // Joyous panting jaw & ears
       const jawAngle = THREE.MathUtils.lerp(
         0.18 + Math.sin(currentPos.breathPhase * 2.8) * 0.04,
         0.26 + Math.sin(p * 2) * 0.08,
         lw
       );
       rotateBoneAxis("Dog_Head_JawSHJnt", AXIS_X, jawAngle);
-
-      // Aerodynamic Floppy Ears Bounce
       rotateBoneAxis("Dog_l_Ear_01_01SHJnt", AXIS_Z, Math.sin(p * 2 - 0.4) * 0.28 * lw);
       rotateBoneAxis("Dog_r_Ear_01_01SHJnt", AXIS_Z, -Math.sin(p * 2 - 0.4) * 0.28 * lw);
 
-      // Attentive Head & Face Gaze Tracking:
-      // The dog's face turns smoothly toward the cursor on whichever side it goes!
+      // Gaze Tracking
       const cursorOffset = currentPos.normX - (currentPos.x / 6.5);
-      const targetLookYaw = THREE.MathUtils.clamp(
-        cursorOffset * 0.45 - (currentPos.rotationY * 0.35),
-        -0.45,
-        0.45
-      );
-      const targetLookPitch = THREE.MathUtils.clamp(
-        -currentPos.normY * 0.16,
-        -0.14,
-        0.12
-      );
+      const targetLookYaw = THREE.MathUtils.clamp(cursorOffset * 0.45 - (currentPos.rotationY * 0.35), -0.45, 0.45);
+      const targetLookPitch = THREE.MathUtils.clamp(-currentPos.normY * 0.16, -0.14, 0.12);
 
-      // Butter-smooth damping so head & face movements are ultra-fluid and responsive
       currentPos.lookYaw = THREE.MathUtils.damp(currentPos.lookYaw, targetLookYaw, 7.8, dt);
       currentPos.lookPitch = THREE.MathUtils.damp(currentPos.lookPitch, targetLookPitch, 7.8, dt);
 
       const headBob = Math.cos(p * 2) * 0.03 * lw;
+      rotateBoneEuler("Dog_Neck_01SHJnt", currentPos.lookPitch * 0.40 + headBob, currentPos.lookYaw * 0.40);
+      rotateBoneEuler("Dog_Neck_TopSHJnt", currentPos.lookPitch * 0.60, currentPos.lookYaw * 0.60, currentPos.lookYaw * 0.05);
 
-      // Natural neck & head rotation: gentle base pivot + head orientation
-      rotateBoneEuler(
-        "Dog_Neck_01SHJnt",
-        currentPos.lookPitch * 0.40 + headBob,
-        currentPos.lookYaw * 0.40
-      );
-      rotateBoneEuler(
-        "Dog_Neck_TopSHJnt",
-        currentPos.lookPitch * 0.60,
-        currentPos.lookYaw * 0.60,
-        currentPos.lookYaw * 0.05 // subtle natural canine head tilt
-      );
-
-      // Apply transformations to master group
+      // Apply master group position
       dogMasterGroup.position.set(currentPos.x, currentPos.y, currentPos.z);
       dogMasterGroup.rotation.y = currentPos.rotationY;
       dogMasterGroup.rotation.z = currentPos.rotationZ;
 
-      // Real-time Ambient Contact Shadow directly hugging floor beneath paws and body
+      // Contact shadow hugs floor directly beneath paws
       contactShadow.position.x = currentPos.x;
       contactShadow.position.z = currentPos.z;
       contactShadow.rotation.z = currentPos.rotationY;
@@ -671,8 +546,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
       cancelAnimationFrame(animId);
     };
 
-    // IntersectionObserver with 300px rootMargin:
-    // Only renders WebGL when footer is near or inside viewport, eliminating offscreen GPU/CPU lag
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
@@ -686,7 +559,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
     );
     intersectionObserver.observe(container);
 
-    // 7. Robust Responsive Resize Engine (ResizeObserver + Window Resize Listener)
     const handleResize = () => {
       if (!container) return;
       const newW = container.clientWidth;
@@ -758,7 +630,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
         </span>
       </div>
 
-      {/* Top-Left Block: Logo & Tagline (Positioned as marked in user's image) */}
+      {/* Top-Left Block: Logo & Tagline */}
       <div className="absolute top-8 left-6 sm:top-10 sm:left-10 lg:left-16 z-30 pointer-events-auto flex flex-col items-start max-w-[260px] sm:max-w-xs text-left">
         <a
           href="/"
@@ -780,7 +652,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
         </p>
       </div>
 
-      {/* Right Block: Directory Navigation Columns (Positioned as marked in user's image, Solid Black) */}
+      {/* Right Block: Directory Navigation Columns */}
       <div className="absolute top-8 right-6 sm:top-10 sm:right-10 lg:right-16 z-30 pointer-events-auto flex items-start gap-10 sm:gap-14 lg:gap-20 text-left">
         {/* Column 1: Home, About, Join Us, Blogs */}
         <div className="flex flex-col gap-3 sm:gap-3.5">
@@ -841,7 +713,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
         </div>
       </div>
 
-      {/* 100% Solid & Opaque Photorealistic 3D Golden Retriever Canvas */}
+      {/* 100% Unified WebGL Canvas (Floor, Shadow, Typography & Animated Dog) */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full z-20 pointer-events-none"
@@ -849,9 +721,9 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({
 
       {/* Loading state indicator */}
       {isLoading && (
-        <div className="absolute inset-0 z-25 flex items-center justify-center pointer-events-none bg-[#F5EFE6]/70 backdrop-blur-xs">
+        <div className="absolute inset-0 z-25 flex items-center justify-center pointer-events-none bg-[#EAE3DB]/80 backdrop-blur-xs">
           <div className="flex items-center gap-2 text-zinc-700 font-mono text-xs uppercase tracking-widest font-semibold">
-            <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
+            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
             Loading 3D Golden Retriever...
           </div>
         </div>

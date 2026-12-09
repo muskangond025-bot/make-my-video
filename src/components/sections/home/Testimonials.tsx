@@ -165,42 +165,42 @@ export const Testimonials = () => {
 
   if (isMobile) {
     return (
-      <section id="testimonials" className="section-testimonials-mobile w-full bg-[#211747] text-[#F3EBDD] py-16">
+      <section id="testimonials" className="section-testimonials-mobile w-full bg-[#EAE3DB] text-[#141416] py-14">
         <div className="padding-global">
           <div className="container-large">
             <div className="testimonials-inner">
 
               {/* Tagline */}
               <div className="top-tagline">
-                <div className="text-size-regular text-[#B9A1F7] text-weight-medium">WHAT OTHERS</div>
-                <div className="plus-icon w-embed text-[#B9A1F7]">
+                <div className="text-size-regular text-[#7567EE] text-weight-bold">WHAT OTHERS</div>
+                <div className="plus-icon w-embed text-[#7567EE]">
                   <svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M18.5083 11.7651V0.197266H12.8586V9.46042L9.01862 12.8732H0.5V18.369H11.9317L18.5083 11.7651Z" fill="currentColor" />
                     <path d="M14.4917 20.6294L14.4917 32.1973L20.1414 32.1973L20.1414 22.9341L23.9814 19.5214L32.5 19.5214L32.5 14.0255L21.0683 14.0255L14.4917 20.6294Z" fill="currentColor" />
                   </svg>
                 </div>
-                <div className="text-size-regular text-[#F3EBDD] text-weight-medium">SAY ABOUT MAKE MY VID</div>
+                <div className="text-size-regular text-[#141416] text-weight-bold">SAY ABOUT MAKE MY VID</div>
               </div>
 
               {/* Slider View */}
-              <div className="testimonial-slider w-full mt-10">
-                <div className="flex flex-col gap-8">
+              <div className="testimonial-slider w-full mt-8">
+                <div className="flex flex-col gap-6">
                   {testimonials.map((t, idx) => (
                     <div
                       key={idx}
-                      className="flex flex-col gap-6"
+                      className="flex flex-col gap-5"
                       style={{ display: activeIndex === idx ? 'flex' : 'none' }}
                     >
-                      <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white p-4 relative flex items-center justify-center border border-[#B9A1F7]/25 shadow-xl">
+                      <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white p-4 relative flex items-center justify-center border border-[#7567EE]/25 shadow-xl">
                         <img src={t.photo} alt={t.name} className="w-full h-full object-contain rounded-xl" />
                       </div>
 
-                      <div className="flex flex-col gap-4">
-                        <p className="text-2xl text-[#F3EBDD] font-heading uppercase leading-tight">
+                      <div className="flex flex-col gap-3">
+                        <p className="text-xl text-[#141416] font-heading font-bold uppercase leading-tight">
                           {t.quote}
                         </p>
-                        <p className="text-[#F3EBDD]/70 text-sm leading-relaxed">
-                          "{t.subQuote}"
+                        <p className="text-[#4A4658] text-sm leading-relaxed">
+                          &ldquo;{t.subQuote}&rdquo;
                         </p>
                         <div className="flex items-center gap-4 mt-2">
                           <div className="w-12 h-12 rounded-full overflow-hidden bg-white border border-black/20 p-1 flex-shrink-0">
@@ -215,21 +215,44 @@ export const Testimonials = () => {
                     </div>
                   ))}
 
-                  {/* Dot Indicators / Navigation */}
-                  <div className="flex justify-between items-center mt-6">
-                    <div className="flex gap-2">
-                      {testimonials.map((_, idx) => (
+                  {/* High-Contrast Dot Indicators & Arrow Controls */}
+                  <div className="flex justify-between items-center mt-4 pt-3 border-t border-[#141416]/10">
+                    <div className="flex items-center gap-2.5">
+                      {testimonials.map((t, idx) => (
                         <button
                           key={idx}
+                          type="button"
                           onClick={() => setActiveIndex(idx)}
-                          className="w-2.5 h-2.5 rounded-full transition-colors"
-                          style={{ backgroundColor: activeIndex === idx ? '#ffffff' : 'rgba(255,255,255,0.2)' }}
+                          aria-label={`View testimonial from ${t.name}`}
+                          className="h-2.5 rounded-full transition-all cursor-pointer"
+                          style={{
+                            width: activeIndex === idx ? '22px' : '10px',
+                            backgroundColor: activeIndex === idx ? '#7567EE' : 'rgba(20, 20, 22, 0.25)',
+                          }}
                         />
                       ))}
                     </div>
-                    <div className="flex gap-4">
-                      <button onClick={(e) => { e.preventDefault(); setActiveIndex(prev => prev === 0 ? testimonials.length - 1 : prev - 1); }} className="text-white text-sm uppercase">PREV</button>
-                      <button onClick={(e) => { e.preventDefault(); setActiveIndex(prev => prev === testimonials.length - 1 ? 0 : prev + 1); }} className="text-white text-sm uppercase">NEXT</button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handlePrev}
+                        aria-label="Previous testimonial"
+                        className="w-11 h-11 rounded-full flex items-center justify-center !border-2 !border-solid !border-[#7567EE] bg-white text-[#141416] hover:bg-[#7567EE] hover:text-white transition-colors shadow-sm cursor-pointer"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg" className="rotate-180">
+                          <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        aria-label="Next testimonial"
+                        className="w-11 h-11 rounded-full flex items-center justify-center !border-2 !border-solid !border-[#7567EE] bg-white text-[#141416] hover:bg-[#7567EE] hover:text-white transition-colors shadow-sm cursor-pointer"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 </div>

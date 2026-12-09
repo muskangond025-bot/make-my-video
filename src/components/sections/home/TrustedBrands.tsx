@@ -143,9 +143,9 @@ export const TrustedBrands: React.FC = () => {
       const virtualIndex = progress * (items.length - 1);
       const y = wrapCenter - (virtualIndex * itemHeight + itemHeight / 2);
 
-      gsap.set(list, { y });
+      gsap.set(list, { y, force3D: true });
 
-      items.forEach((item, i) => {
+      for (let i = 0; i < items.length; i++) {
         const distance = Math.abs(i - virtualIndex);
         let opacity = 0.25;
 
@@ -154,8 +154,8 @@ export const TrustedBrands: React.FC = () => {
         else if (distance < 2.5) opacity = 0.60;
         else if (distance < 3.5) opacity = 0.40;
 
-        gsap.set(item, { opacity });
-      });
+        items[i].style.opacity = String(opacity);
+      }
 
       const closestIndex = Math.max(0, Math.min(items.length - 1, Math.round(virtualIndex)));
       handleIndexChange(closestIndex);
@@ -168,7 +168,7 @@ export const TrustedBrands: React.FC = () => {
       trigger: track,
       start: "top top",
       end: "bottom bottom",
-      scrub: 0.6,
+      scrub: true,
       onUpdate: (self) => {
         renderList(self.progress);
       },
@@ -210,27 +210,29 @@ export const TrustedBrands: React.FC = () => {
       <section
         ref={sectionRef}
         id="brands"
-        className="w-full h-screen min-h-[680px] max-h-[1080px] bg-[#EAE3DB] overflow-hidden select-none flex items-center sticky top-0 z-10"
+        className="w-full h-[100dvh] lg:h-screen lg:min-h-[680px] lg:max-h-[1080px] bg-[#EAE3DB] overflow-hidden select-none flex items-center sticky top-0 z-10"
       >
-        {/* 1. Full-Bleed Dynamic Background Visuals with Soft Editorial Lightness */}
+        {/* 1. Full-Bleed Dynamic Background Visuals (Only render active & adjacent to avoid 10x layer decoding lag) */}
         {SERVICES_DATA.map((service, idx) => (
           <div
             key={service.id}
-            className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-out pointer-events-none ${
+            className={`absolute inset-0 w-full h-full transition-opacity duration-500 ease-out pointer-events-none ${
               idx === activeIndex ? "opacity-35 z-0" : "opacity-0 z-[-1]"
             }`}
           >
             <img
               src={service.bgImage}
               alt={service.name}
-              className="w-full h-full object-cover object-right md:object-center transform scale-105 transition-transform duration-1000 ease-out filter saturate-120"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover object-right md:object-center"
             />
           </div>
         ))}
 
         {/* 2. Warm Sand Editorial Vignette & Readability Gradient */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#EAE3DB]/95 via-[#EAE3DB]/90 to-[#EAE3DB]/80 pointer-events-none z-10" />
-        <div className="absolute inset-0 bg-[#EAE3DB]/40 backdrop-blur-[1px] pointer-events-none z-10" />
+        <div className="absolute inset-0 bg-[#EAE3DB]/40 pointer-events-none z-10" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#EAE3DB]/95 via-transparent to-[#EAE3DB]/80 pointer-events-none z-10" />
 
         {/* 3. Main Content Container */}
@@ -272,13 +274,13 @@ export const TrustedBrands: React.FC = () => {
                           itemRefs.current[i] = el;
                         }}
                         onClick={() => selectService(i)}
-                        className={`brand-item py-1.5 sm:py-2.5 lg:py-3.5 cursor-pointer transition-all duration-300 text-left ${
+                        className={`brand-item py-1.5 sm:py-2.5 lg:py-3.5 cursor-pointer transition-transform duration-300 text-left ${
                           isActive
-                            ? "text-[#141416] opacity-100 translate-x-2 sm:translate-x-4 drop-shadow-sm font-bold"
+                            ? "text-[#141416] translate-x-2 sm:translate-x-4 font-bold"
                             : "text-[#4A4658]/70 hover:text-[#141416]"
                         }`}
                       >
-                        <span className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight transition-all duration-200 inline-block py-0.5 sm:py-1 leading-[1.2] ${
+                        <span className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight transition-colors duration-200 inline-block py-0.5 sm:py-1 leading-[1.2] ${
                           isActive ? "font-bold text-[#141416]" : "font-medium text-[#4A4658]"
                         }`}>
                           {service.name}
@@ -292,15 +294,14 @@ export const TrustedBrands: React.FC = () => {
 
             {/* Right Column: Clean Ultra-Premium Service Card with Pure Cinematic Image */}
             <div className="lg:col-span-5 flex flex-col justify-center text-left lg:pl-6">
-              <div className="bg-white/95 backdrop-blur-2xl p-4 sm:p-7 rounded-3xl border border-[#141416]/10 shadow-[0_20px_50px_rgba(20,20,22,0.12)] transition-all duration-500 flex flex-col gap-3 sm:gap-4">
+              <div className="bg-white/95 p-4 sm:p-7 rounded-3xl border border-[#141416]/10 shadow-[0_20px_50px_rgba(20,20,22,0.12)] flex flex-col gap-3 sm:gap-4">
                 
                 {/* Visual Image Showcase on Card (Clean, No Overlay Pills) */}
                 <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-[#141416] shadow-md group">
                   <img
-                    key={currentService.id}
                     src={currentService.bgImage}
                     alt={currentService.name}
-                    className="w-full h-full object-cover object-center transform transition-all duration-700 ease-out group-hover:scale-105 filter saturate-115"
+                    className="w-full h-full object-cover object-center transform transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   {/* Subtle Filmic Ambient Gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />

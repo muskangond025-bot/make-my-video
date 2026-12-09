@@ -49,8 +49,9 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       antialias: true,
       powerPreference: "high-performance",
     });
+    const maxDpr = width < 768 ? 1 : 1.5;
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -73,11 +74,12 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
     scene.add(hemiLight);
 
     // Primary softbox key light (upper front-left -> casts crisp natural shadow back-right like reference)
+    const shadowSize = width < 768 ? 512 : 1024;
     const keyLight = new THREE.DirectionalLight(0xfff4e6, 1.55);
     keyLight.position.set(-2.6, 5.8, 3.8);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.mapSize.width = shadowSize;
+    keyLight.shadow.mapSize.height = shadowSize;
     keyLight.shadow.bias = -0.00015;
     keyLight.shadow.normalBias = 0.015;
     keyLight.shadow.radius = 2.6;
@@ -111,7 +113,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
     floorTileTexture.wrapS = THREE.RepeatWrapping;
     floorTileTexture.wrapT = THREE.RepeatWrapping;
     floorTileTexture.repeat.set(32, 8);
-    floorTileTexture.anisotropy = 8;
+    floorTileTexture.anisotropy = 4;
 
     const FLOOR_Y = -1.185;
     const floorGeo = new THREE.PlaneGeometry(80, 24);
@@ -514,7 +516,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
           stopRenderLoop();
         }
       },
-      { rootMargin: "250px 0px" }
+      { rootMargin: "40px 0px" }
     );
     intersectionObserver.observe(container);
 
@@ -524,7 +526,8 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       const newH = container.clientHeight;
       if (newW === 0 || newH === 0) return;
       updateCameraFraming(newW, newH);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const nextMaxDpr = newW < 768 ? 1 : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, nextMaxDpr));
       renderer.setSize(newW, newH);
       if (isVisible) {
         renderer.render(scene, camera);

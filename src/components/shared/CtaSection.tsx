@@ -12,51 +12,58 @@ export const CtaSection: React.FC = () => {
     const letters = lettersRef.current?.querySelectorAll(".cta-letter");
     if (!letters || letters.length === 0) return;
 
-    // Staggered reveal for individual letters (Exact Dumemearts Animation)
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top 80%",
-        toggleActions: "play none none reverse",
-      },
-    });
+    const ctx = gsap.context(() => {
+      // Staggered reveal for individual letters (runs once to prevent bottom-edge reverse jerk)
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 85%",
+          once: true,
+        },
+        onComplete: () => {
+          gsap.set(letters, { clearProps: "willChange" });
+        },
+      });
 
-    tl.fromTo(
-      letters,
-      {
-        y: 110,
-        opacity: 0,
-      },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.9,
-        stagger: 0.045,
-        ease: "power3.out",
-      }
-    );
-
-    if (pillRef.current) {
       tl.fromTo(
-        pillRef.current,
+        letters,
         {
-          scale: 0.88,
+          y: 110,
           opacity: 0,
-          y: 20,
         },
         {
-          scale: 1,
-          opacity: 1,
           y: 0,
-          duration: 0.7,
+          opacity: 1,
+          duration: 0.9,
+          stagger: 0.045,
           ease: "power3.out",
-        },
-        "-=0.5"
+          force3D: true,
+        }
       );
-    }
+
+      if (pillRef.current) {
+        tl.fromTo(
+          pillRef.current,
+          {
+            scale: 0.88,
+            opacity: 0,
+            y: 20,
+          },
+          {
+            scale: 1,
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: "power3.out",
+            force3D: true,
+          },
+          "-=0.5"
+        );
+      }
+    }, containerRef);
 
     return () => {
-      tl.kill();
+      ctx.revert();
     };
   }, []);
 
@@ -102,7 +109,7 @@ export const CtaSection: React.FC = () => {
           {titleLetters.map((item, idx) => (
             <span
               key={idx}
-              className="cta-letter inline-block will-change-transform"
+              className="cta-letter inline-block"
             >
               {item.char}
             </span>
@@ -114,14 +121,14 @@ export const CtaSection: React.FC = () => {
           <a
             ref={pillRef}
             href="#contact"
-            className="group flex items-center gap-3 sm:gap-5 bg-[#17171A]/95 hover:bg-[#1C1C20] border-2 border-white/25 hover:border-white/60 rounded-full pl-6 sm:pl-9 pr-3 sm:pr-4 py-2.5 sm:py-3.5 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] transition-all duration-300 hover:scale-105 will-change-transform cursor-pointer"
+            className="group flex items-center gap-3 sm:gap-5 bg-[#17171A] hover:bg-[#1C1C20] border-2 border-white/25 hover:border-white/60 rounded-full pl-6 sm:pl-9 pr-3 sm:pr-4 py-2.5 sm:py-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)] transition-colors duration-200 cursor-pointer"
           >
             {/* Contact Label with Distinct Ring Highlight */}
             <span className="font-heading font-black text-xl sm:text-2xl md:text-3xl text-white tracking-wider flex items-center relative">
               C
               <span className="relative inline-flex items-center justify-center">
                 O
-                <span className="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white/20 border border-white/50 animate-ping pointer-events-none" />
+                <span className="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white/20 border border-white/50 pointer-events-none" />
               </span>
               NTACT
             </span>

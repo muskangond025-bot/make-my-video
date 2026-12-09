@@ -14,6 +14,8 @@ export const Expertise = () => {
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const mobileHeaderRef = useRef<HTMLDivElement>(null);
   const mobileCardsRef = useRef<HTMLDivElement>(null);
+  const mobileTitle1Ref = useRef<HTMLHeadingElement>(null);
+  const mobileTitle2Ref = useRef<HTMLHeadingElement>(null);
 
   // 3D Card Hover Perspective Effect via GSAP (avoids CSS transition conflict)
   const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -44,20 +46,20 @@ export const Expertise = () => {
   };
 
   // Re-engineered Effortless Master Timeline:
-  // Desktop pinned distance set to 230vh (130vh active scroll = 30% slower progression)
+  // Desktop pinned distance set to 560vh (460vh active scroll for slow, cinematic card entry)
   // Step 1: "SERVICES" character-by-character reveal
   // Step 2: "SERVICES" dissolves, Description reveals in crisp typography
-  // Step 3: Description floats up, 3 Cards smoothly glide up from depth with CustomEase
+  // Step 3: Description floats up, 3 Cards slowly & smoothly glide up one by one
   // Step 4: Generous holding zone so cards stay centered for comfortable viewing
   useEffect(() => {
     if (typeof window === "undefined" || !containerRef.current) return;
 
-    // Balanced progressive deceleration curve: distributes card travel evenly across full scroll distance
-    CustomEase.create("smoothSlideUp", "M0,0 C0.18,0.35 0.45,0.85 1,1");
+    // Gentle ease-in-out glide: avoids fast initial launch and slows smoothly into rest
+    CustomEase.create("smoothSlideUp", "M0,0 C0.25,0.1 0.25,1 1,1");
 
     const mm = gsap.matchMedia();
 
-    // Desktop & Tablet (>= 768px): 30% slower pinned scroll progression
+    // Desktop & Tablet (>= 768px): Slow, weighty pinned scroll progression
     mm.add("(min-width: 768px)", () => {
       const chars1 = title1Ref.current?.querySelectorAll('.char-span');
       const chars2 = title2Ref.current?.querySelectorAll('.char-span');
@@ -68,8 +70,22 @@ export const Expertise = () => {
       // 1. Initial State Setup
       gsap.set(chars1, { opacity: 0 });
       gsap.set(chars2, { opacity: 0 });
-      gsap.set(title1Ref.current, { opacity: 1, visibility: 'visible' });
-      gsap.set(title2Ref.current, { opacity: 1, y: 0, visibility: 'visible' });
+      gsap.set(title1Ref.current, {
+        y: 120,
+        scale: 0.94,
+        opacity: 0,
+        visibility: 'visible',
+        transformOrigin: "center center",
+        willChange: "transform, opacity"
+      });
+      gsap.set(title2Ref.current, {
+        y: 120,
+        scale: 0.94,
+        opacity: 0,
+        visibility: 'visible',
+        transformOrigin: "center center",
+        willChange: "transform, opacity"
+      });
 
       // All cards start 100% OFFSCREEN below the viewport with ZERO opacity (no peaking beforehand!)
       gsap.set(cards, {
@@ -87,46 +103,64 @@ export const Expertise = () => {
           trigger: pinWrapperRef.current,
           start: "top top",
           end: "bottom bottom",
-          scrub: 1.8, // ~20% slower weighted inertia
+          scrub: 2.5, // Slow, weighty damping across the entire section
         }
       });
 
       // ----------------------------------------------------
-      // STEP 1 (0 -> 28% Scroll): "SERVICES" reveals letter-by-letter
+      // STEP 1: Heading 1 glides up slowly with the same smoothSlideUp flow
       // ----------------------------------------------------
+      masterTl.to(title1Ref.current, {
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 2.4,
+        ease: "smoothSlideUp"
+      });
       masterTl.to(chars1, {
         opacity: 1,
-        stagger: { amount: 0.75, from: "start" },
-        duration: 0.75,
+        stagger: { amount: 1.5, from: "start" },
+        duration: 1.6,
         ease: "power2.out"
-      });
-      masterTl.to({}, { duration: 0.35 });
+      }, "<");
+      masterTl.to({}, { duration: 0.9 });
 
-      // ----------------------------------------------------
-      // STEP 2 (28% -> 55% Scroll): "SERVICES" dissolves, Description reveals
-      // ----------------------------------------------------
-      masterTl.to(chars1, {
+      // Heading 1 slowly glides upward and dissolves
+      masterTl.to(title1Ref.current, {
+        y: -60,
+        scale: 0.97,
         opacity: 0,
-        stagger: { amount: 0.35, from: "end" },
-        duration: 0.4,
-        ease: "power2.in"
+        duration: 1.4,
+        ease: "smoothSlideUp"
       });
-      masterTl.to(chars2, {
-        opacity: 1,
-        stagger: { amount: 0.85, from: "start" },
-        duration: 0.85,
-        ease: "power2.out"
-      }, "-=0.15");
-      masterTl.to({}, { duration: 0.45 });
 
       // ----------------------------------------------------
-      // STEP 3 (55% -> 88% Scroll): Description floats up, 3 Cards glide up ONE BY ONE
+      // STEP 2: Description glides up slowly with the same smoothSlideUp flow
       // ----------------------------------------------------
       masterTl.to(title2Ref.current, {
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 2.5,
+        ease: "smoothSlideUp"
+      }, "<0.55");
+      masterTl.to(chars2, {
+        opacity: 1,
+        stagger: { amount: 1.6, from: "start" },
+        duration: 1.7,
+        ease: "power2.out"
+      }, "<");
+      masterTl.to({}, { duration: 1.0 });
+
+      // ----------------------------------------------------
+      // STEP 3: Description slowly glides up & dissolves, 3 Cards glide up ONE BY ONE
+      // ----------------------------------------------------
+      masterTl.to(title2Ref.current, {
+        y: -60,
+        scale: 0.97,
         opacity: 0,
-        y: -35,
-        duration: 0.5,
-        ease: "power2.inOut"
+        duration: 1.4,
+        ease: "smoothSlideUp"
       });
 
       // Card 1 glides up first (slow, steady continuous rise)
@@ -135,9 +169,9 @@ export const Expertise = () => {
         opacity: 1,
         scale: 1,
         rotation: 0,
-        duration: 2.2,
+        duration: 3.4,
         ease: "smoothSlideUp"
-      }, "<0.15");
+      }, "<0.45");
 
       // Card 2 glides up second
       masterTl.to(cards[1], {
@@ -145,9 +179,9 @@ export const Expertise = () => {
         opacity: 1,
         scale: 1,
         rotation: 0,
-        duration: 2.2,
+        duration: 3.4,
         ease: "smoothSlideUp"
-      }, "<0.8");
+      }, "<1.15");
 
       // Card 3 glides up third
       masterTl.to(cards[2], {
@@ -155,60 +189,89 @@ export const Expertise = () => {
         opacity: 1,
         scale: 1,
         rotation: 0,
-        duration: 2.2,
+        duration: 3.4,
         ease: "smoothSlideUp"
-      }, "<0.8");
+      }, "<1.15");
 
       // ----------------------------------------------------
-      // STEP 4 (88% -> 100% Scroll): Solid center lock
+      // STEP 4: Solid center lock
       // Cards stay firmly centered so user can comfortably inspect & click
       // ----------------------------------------------------
-      masterTl.to({}, { duration: 0.9 });
+      masterTl.to({}, { duration: 1.1 });
     });
 
-    // Phone (< 768px): Slow continuous scroll-scrubbed card entry
+    // Phone (< 768px): Exact same sequential pinned flow (Heading -> Description -> Card 1 -> Card 2 -> Card 3)
     mm.add("(max-width: 767px)", () => {
-      const mobileHeader = mobileHeaderRef.current;
+      const mobilePin = mobileHeaderRef.current;
+      const mTitle1 = mobileTitle1Ref.current;
+      const mTitle2 = mobileTitle2Ref.current;
+      const mChars1 = mTitle1?.querySelectorAll('.char-span');
+      const mChars2 = mTitle2?.querySelectorAll('.char-span');
       const mobileCards = mobileCardsRef.current?.querySelectorAll('.expertise-card');
 
-      if (mobileHeader) {
-        gsap.fromTo(
-          mobileHeader,
-          { y: 48, opacity: 0.1 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: "smoothSlideUp",
-            scrollTrigger: {
-              trigger: mobileHeader,
-              start: "top 95%",
-              end: "top 22%",
-              scrub: 2.2,
-            },
-          }
-        );
-      }
+      if (!mobilePin || !mTitle1 || !mTitle2 || !mChars1 || !mChars2 || !mobileCards || mobileCards.length === 0) return;
 
-      if (mobileCards && mobileCards.length > 0) {
-        mobileCards.forEach((card) => {
-          gsap.fromTo(
-            card,
-            { y: 120, opacity: 0.1, scale: 0.9 },
-            {
-              y: 0,
-              opacity: 1,
-              scale: 1,
-              ease: "smoothSlideUp",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 95%",
-                end: "center 38%",
-                scrub: 2.4,
-              },
-            }
-          );
-        });
-      }
+      gsap.set(mChars1, { opacity: 0 });
+      gsap.set(mChars2, { opacity: 0 });
+      gsap.set(mTitle1, {
+        y: 100,
+        scale: 0.94,
+        opacity: 0,
+        visibility: 'visible',
+        transformOrigin: "center center",
+        willChange: "transform, opacity",
+      });
+      gsap.set(mTitle2, {
+        y: 100,
+        scale: 0.94,
+        opacity: 0,
+        visibility: 'visible',
+        transformOrigin: "center center",
+        willChange: "transform, opacity",
+      });
+
+      gsap.set(mobileCards, {
+        y: () => window.innerHeight * 0.9,
+        scale: 0.92,
+        opacity: 0,
+        transformOrigin: "center center",
+        willChange: "transform, opacity",
+      });
+
+      const mobileTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: mobilePin,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.8,
+        },
+      });
+
+      // Step 1: Heading 1 glides up into center, holds, glides out
+      mobileTl.to(mTitle1, { y: 0, scale: 1, opacity: 1, duration: 2.0, ease: "smoothSlideUp" });
+      mobileTl.to(mChars1, { opacity: 1, stagger: { amount: 1.2, from: "start" }, duration: 1.3, ease: "power2.out" }, "<");
+      mobileTl.to({}, { duration: 0.7 });
+      mobileTl.to(mTitle1, { y: -50, scale: 0.97, opacity: 0, duration: 1.1, ease: "smoothSlideUp" });
+
+      // Step 2: Description glides up into center, holds, glides out
+      mobileTl.to(mTitle2, { y: 0, scale: 1, opacity: 1, duration: 2.1, ease: "smoothSlideUp" }, "<0.45");
+      mobileTl.to(mChars2, { opacity: 1, stagger: { amount: 1.3, from: "start" }, duration: 1.4, ease: "power2.out" }, "<");
+      mobileTl.to({}, { duration: 0.8 });
+      mobileTl.to(mTitle2, { y: -50, scale: 0.97, opacity: 0, duration: 1.1, ease: "smoothSlideUp" });
+
+      // Step 3: Each card rises sequentially into center on phone cleanly
+      mobileCards.forEach((card, idx) => {
+        const isLast = idx === mobileCards.length - 1;
+        mobileTl.to(
+          card,
+          { y: 0, scale: 1, opacity: 1, duration: 2.2, ease: "smoothSlideUp" },
+          idx === 0 ? "<0.4" : "<0.45"
+        );
+        mobileTl.to({}, { duration: isLast ? 1.0 : 0.85 });
+        if (!isLast) {
+          mobileTl.to(card, { y: -60, scale: 0.94, opacity: 0, duration: 1.2, ease: "smoothSlideUp" });
+        }
+      });
     });
 
     return () => mm.revert();
@@ -260,15 +323,15 @@ export const Expertise = () => {
       </section>
 
       {/* 2. MAIN EXPERTISE SECTION - EFFORTLESS 3-STAGE CINEMATIC STAGE */}
-      <div className="section-expertise w-full bg-[#EAE3DB] text-[#141416] relative flex flex-col justify-start select-none overflow-visible">
+      <div className="section-expertise w-full bg-[#EAE3DB] text-[#141416] relative flex flex-col justify-start select-none !overflow-visible">
         <div className="expertise-outer w-full">
           <div className="padding-global w-full">
             <div className="container-large w-full">
               <div className="expertise-inner w-full">
                 <div className="expertise-border w-full !border-0 !border-none !rounded-none">
 
-                  {/* BALANCED PIN WRAPPER (415vh: 315vh active scroll, ~20% slower smooth progression) */}
-                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "415vh" }}>
+                  {/* BALANCED PIN WRAPPER (680vh: 580vh active scroll for slow unified heading, description & card entry) */}
+                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "680vh" }}>
 
                     {/* STICKY STAGE (pinned at top: 0, 100vh) */}
                     <div className="w-full h-screen sticky top-0 overflow-hidden flex items-center justify-center relative">
@@ -388,42 +451,60 @@ export const Expertise = () => {
                     </div>
                   </div>
 
-                  {/* MOBILE RESPONSIVE SIMPLE LIST & EDITORIAL HEADER */}
-                  <div ref={mobileHeaderRef} className="w-full text-center px-4 pt-16 pb-12 md:hidden">
-                    <h2 className="font-humane text-[#7567EE] text-5xl uppercase leading-none font-bold mb-2">
-                      HOW MAGIC HAPPENS..
-                    </h2>
-                    <p className="font-sans text-xs sm:text-sm font-semibold text-[#141416] uppercase tracking-wide">
-                      FROM STRATEGIC VISION TO HIGH-IMPACT CINEMA
-                    </p>
-                  </div>
+                  {/* MOBILE SEQUENTIAL PINNED FLOW (< 768px): Same Heading -> Description -> Cards 1/2/3 Flow */}
+                  <div ref={mobileHeaderRef} className="w-full relative block md:hidden" style={{ height: "500vh" }}>
+                    <div className="w-full h-[100dvh] sticky top-0 overflow-hidden flex items-center justify-center relative">
+                      {/* Soft Ambient Spotlight Glow */}
+                      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
+                        <div className="w-[80vw] h-[80vw] max-w-[400px] bg-gradient-to-b from-[#7567EE]/12 via-[#8B7AF8]/8 to-transparent rounded-full blur-2xl pointer-events-none" />
+                      </div>
 
-                  <div ref={mobileCardsRef} className="expertise-cards-mobile block md:hidden pb-24">
-                    <div className="expertise-container-mobile !gap-24">
+                      {/* LAYER 1: Mobile Text Headings (Heading 1 -> Description) */}
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 px-4">
+                        <div className="relative w-full flex items-center justify-center text-center">
+                          <h2
+                            ref={mobileTitle1Ref}
+                            className="font-humane text-[#7567EE] uppercase font-bold select-none drop-shadow-sm absolute text-center px-3"
+                            style={{ fontSize: "clamp(52px, 15vw, 80px)", lineHeight: 0.9, letterSpacing: "0.03em" }}
+                          >
+                            {splitWordsAndChars("HOW MAGIC HAPPENS..")}
+                          </h2>
 
-                      {/* CARD 1: DISCOVER & STRATEGIZE */}
-                      <div className="expertise-card">
-                        <div className="media">
-                          <div className="expertise-front is--1">
-                            <div className="card-inner-top pt-2">
-                              <div className="text-size-large text-weight-medium is--title typo-h3">DISCOVER &amp; STRATEGIZE</div>
-                              <p className="text-size-tiny text-color-secondary text-align-center typo-small">
-                                We analyze your brand ethos, audience psychology, and campaign goals to engineer a winning creative roadmap, treatments, and cinema-grade scripts.
-                              </p>
-                            </div>
-                            <div className="button-group is--card my-2 flex justify-center">
-                              <BrandButton label="DISCOVER" size="sm" />
-                            </div>
-                            <div className="expertise-image-wrapper !flex !justify-center !items-end w-full h-[55%] relative overflow-hidden mt-auto">
-                              <img src="https://storage.googleapis.com/mkv_imagesbackend/service_images/1737958320_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(2)%20(1).png" loading="eager" alt="Discover &amp; Strategize" className="h-full object-contain rounded-t-2xl" />
-                            </div>
-                          </div>
+                          <h2
+                            ref={mobileTitle2Ref}
+                            className="font-sans text-center font-semibold text-[#141416] max-w-[340px] select-none uppercase px-4 absolute"
+                            style={{ fontSize: "clamp(19px, 5vw, 26px)", lineHeight: 1.32 }}
+                          >
+                            {splitWordsAndChars("FROM STRATEGIC VISION TO HIGH-IMPACT CINEMA")}
+                          </h2>
                         </div>
                       </div>
 
+                      {/* LAYER 2: 3 Cards Rising One-by-One Centered */}
+                      <div ref={mobileCardsRef} className="relative w-full h-full flex items-center justify-center z-20 pointer-events-auto">
+                        {/* CARD 1: DISCOVER & STRATEGIZE */}
+                        <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
+                          <div className="media !h-[440px] !max-h-[70dvh]">
+                            <div className="expertise-front is--1">
+                              <div className="card-inner-top pt-2">
+                                <div className="text-size-large text-weight-medium is--title typo-h3">DISCOVER &amp; STRATEGIZE</div>
+                                <p className="text-size-tiny text-color-secondary text-align-center typo-small">
+                                  We analyze your brand ethos, audience psychology, and campaign goals to engineer a winning creative roadmap, treatments, and cinema-grade scripts.
+                                </p>
+                              </div>
+                              <div className="button-group is--card my-2 flex justify-center">
+                                <BrandButton label="DISCOVER" size="sm" />
+                              </div>
+                              <div className="expertise-image-wrapper !flex !justify-center !items-end w-full h-[55%] relative overflow-hidden mt-auto">
+                                <img src="https://storage.googleapis.com/mkv_imagesbackend/service_images/1737958320_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(2)%20(1).png" loading="eager" alt="Discover &amp; Strategize" className="h-full object-contain rounded-t-2xl" />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
                         {/* CARD 2: CREATE & PRODUCE */}
-                        <div className="expertise-card">
-                          <div className="media">
+                        <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
+                          <div className="media !h-[440px] !max-h-[70dvh]">
                             <div className="expertise-front is--2">
                               <div className="card-inner-top pt-2">
                                 <div className="text-size-large text-weight-medium is--title typo-h3">CREATE &amp; PRODUCE</div>
@@ -442,8 +523,8 @@ export const Expertise = () => {
                         </div>
 
                         {/* CARD 3: DELIVER & GROW */}
-                        <div className="expertise-card">
-                          <div className="media">
+                        <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
+                          <div className="media !h-[440px] !max-h-[70dvh]">
                             <div className="expertise-front is--3">
                               <div className="card-inner-top pt-2">
                                 <div className="text-size-large text-weight-medium is--title typo-h3">DELIVER &amp; GROW</div>
@@ -460,7 +541,7 @@ export const Expertise = () => {
                             </div>
                           </div>
                         </div>
-
+                      </div>
                     </div>
                   </div>
 

@@ -137,14 +137,20 @@ export const RevHero: React.FC = () => {
     // 3. MODEL GROUP & GSAP SCROLLTRIGGER (Exact REV Coordinates)
     // -------------------------------------------------------------
     const getResponsiveLayout = () => {
-      const mobile = isMobileViewport();
+      const w = container.clientWidth || window.innerWidth;
+      const h = window.innerHeight || 800;
+      const mobile = w < 768;
+      const aspect = w / h;
+      const mobileScale = Math.min(0.32, Math.max(0.2, aspect * 0.48));
       return {
         mobile,
-        scale: mobile ? 0.48 : 1,
-        startX: mobile ? 0.22 : 0.65,
-        startY: mobile ? -0.75 : -1.3,
-        endX: mobile ? -0.1 : -0.3,
-        endY: mobile ? -0.95 : -1.75,
+        scale: mobile ? mobileScale : 1,
+        startX: mobile ? 0 : 0.65,
+        startY: mobile ? -0.52 : -1.3,
+        endX: mobile ? 0 : -0.3,
+        endY: mobile ? -0.45 : -1.75,
+        endCamZ: mobile ? 10.5 : 12,
+        endCamY: mobile ? 0.6 : 1,
       };
     };
 
@@ -199,8 +205,8 @@ export const RevHero: React.FC = () => {
 
           // Camera zooms back & tilts up
           tl.to(camera.position, {
-            z: 12,
-            y: 1,
+            z: () => getResponsiveLayout().endCamZ,
+            y: () => getResponsiveLayout().endCamY,
             ease: "none",
           }, 0);
 

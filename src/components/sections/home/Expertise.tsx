@@ -12,6 +12,8 @@ export const Expertise = () => {
   const title1Ref = useRef<HTMLHeadingElement>(null);
   const title2Ref = useRef<HTMLHeadingElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
+  const mobileHeaderRef = useRef<HTMLDivElement>(null);
+  const mobileCardsRef = useRef<HTMLDivElement>(null);
 
   // 3D Card Hover Perspective Effect via GSAP (avoids CSS transition conflict)
   const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -42,16 +44,21 @@ export const Expertise = () => {
   };
 
   // Re-engineered Effortless Master Timeline:
-  // Reduced from 240vh down to 145vh (40% less scroll effort)
+  // Desktop pinned distance set to 230vh (130vh active scroll = 30% slower progression)
   // Step 1: "SERVICES" character-by-character reveal
   // Step 2: "SERVICES" dissolves, Description reveals in crisp typography
   // Step 3: Description floats up, 3 Cards smoothly glide up from depth with CustomEase
   // Step 4: Generous holding zone so cards stay centered for comfortable viewing
   useEffect(() => {
     if (typeof window === "undefined" || !containerRef.current) return;
-    if (window.innerWidth < 768) return;
 
-    const ctx = gsap.context(() => {
+    // Balanced progressive deceleration curve: distributes card travel evenly across full scroll distance
+    CustomEase.create("smoothSlideUp", "M0,0 C0.18,0.35 0.45,0.85 1,1");
+
+    const mm = gsap.matchMedia();
+
+    // Desktop & Tablet (>= 768px): 30% slower pinned scroll progression
+    mm.add("(min-width: 768px)", () => {
       const chars1 = title1Ref.current?.querySelectorAll('.char-span');
       const chars2 = title2Ref.current?.querySelectorAll('.char-span');
       const cards = cardsContainerRef.current?.querySelectorAll('.expertise-card');
@@ -75,15 +82,12 @@ export const Expertise = () => {
         willChange: "transform, opacity"
       });
 
-      // Silky progressive deceleration curve: smooth, continuous slide-up that gently glides to a rest
-      CustomEase.create("smoothSlideUp", "M0,0 C0.25,0.7 0.35,0.98 1,1");
-
       const masterTl = gsap.timeline({
         scrollTrigger: {
           trigger: pinWrapperRef.current,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.7, // Silky, responsive damping
+          scrub: 1.8, // ~20% slower weighted inertia
         }
       });
 
@@ -92,28 +96,28 @@ export const Expertise = () => {
       // ----------------------------------------------------
       masterTl.to(chars1, {
         opacity: 1,
-        stagger: { amount: 0.65, from: "start" },
-        duration: 0.65,
+        stagger: { amount: 0.75, from: "start" },
+        duration: 0.75,
         ease: "power2.out"
       });
-      masterTl.to({}, { duration: 0.2 });
+      masterTl.to({}, { duration: 0.35 });
 
       // ----------------------------------------------------
       // STEP 2 (28% -> 55% Scroll): "SERVICES" dissolves, Description reveals
       // ----------------------------------------------------
       masterTl.to(chars1, {
         opacity: 0,
-        stagger: { amount: 0.3, from: "end" },
-        duration: 0.35,
+        stagger: { amount: 0.35, from: "end" },
+        duration: 0.4,
         ease: "power2.in"
       });
       masterTl.to(chars2, {
         opacity: 1,
-        stagger: { amount: 0.75, from: "start" },
-        duration: 0.75,
+        stagger: { amount: 0.85, from: "start" },
+        duration: 0.85,
         ease: "power2.out"
       }, "-=0.15");
-      masterTl.to({}, { duration: 0.3 });
+      masterTl.to({}, { duration: 0.45 });
 
       // ----------------------------------------------------
       // STEP 3 (55% -> 88% Scroll): Description floats up, 3 Cards glide up ONE BY ONE
@@ -121,19 +125,19 @@ export const Expertise = () => {
       masterTl.to(title2Ref.current, {
         opacity: 0,
         y: -35,
-        duration: 0.45,
+        duration: 0.5,
         ease: "power2.inOut"
       });
 
-      // Card 1 glides up first
+      // Card 1 glides up first (slow, steady continuous rise)
       masterTl.to(cards[0], {
         y: 0,
         opacity: 1,
         scale: 1,
         rotation: 0,
-        duration: 1.15,
+        duration: 2.2,
         ease: "smoothSlideUp"
-      }, "<0.05");
+      }, "<0.15");
 
       // Card 2 glides up second
       masterTl.to(cards[1], {
@@ -141,9 +145,9 @@ export const Expertise = () => {
         opacity: 1,
         scale: 1,
         rotation: 0,
-        duration: 1.15,
+        duration: 2.2,
         ease: "smoothSlideUp"
-      }, "<0.25");
+      }, "<0.8");
 
       // Card 3 glides up third
       masterTl.to(cards[2], {
@@ -151,19 +155,63 @@ export const Expertise = () => {
         opacity: 1,
         scale: 1,
         rotation: 0,
-        duration: 1.15,
+        duration: 2.2,
         ease: "smoothSlideUp"
-      }, "<0.25");
+      }, "<0.8");
 
       // ----------------------------------------------------
       // STEP 4 (88% -> 100% Scroll): Solid center lock
       // Cards stay firmly centered so user can comfortably inspect & click
       // ----------------------------------------------------
-      masterTl.to({}, { duration: 0.75 });
+      masterTl.to({}, { duration: 0.9 });
+    });
 
-    }, containerRef);
+    // Phone (< 768px): Slow continuous scroll-scrubbed card entry
+    mm.add("(max-width: 767px)", () => {
+      const mobileHeader = mobileHeaderRef.current;
+      const mobileCards = mobileCardsRef.current?.querySelectorAll('.expertise-card');
 
-    return () => ctx.revert();
+      if (mobileHeader) {
+        gsap.fromTo(
+          mobileHeader,
+          { y: 48, opacity: 0.1 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "smoothSlideUp",
+            scrollTrigger: {
+              trigger: mobileHeader,
+              start: "top 95%",
+              end: "top 22%",
+              scrub: 2.2,
+            },
+          }
+        );
+      }
+
+      if (mobileCards && mobileCards.length > 0) {
+        mobileCards.forEach((card) => {
+          gsap.fromTo(
+            card,
+            { y: 120, opacity: 0.1, scale: 0.9 },
+            {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              ease: "smoothSlideUp",
+              scrollTrigger: {
+                trigger: card,
+                start: "top 95%",
+                end: "center 38%",
+                scrub: 2.4,
+              },
+            }
+          );
+        });
+      }
+    });
+
+    return () => mm.revert();
   }, []);
 
   // Helper to split text strings into character spans for fade staggering
@@ -219,8 +267,8 @@ export const Expertise = () => {
               <div className="expertise-inner w-full">
                 <div className="expertise-border w-full !border-0 !border-none !rounded-none">
 
-                  {/* BALANCED PIN WRAPPER (200vh: effortless 1-screen scroll distance with complete cinematic fidelity) */}
-                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "200vh" }}>
+                  {/* BALANCED PIN WRAPPER (415vh: 315vh active scroll, ~20% slower smooth progression) */}
+                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "415vh" }}>
 
                     {/* STICKY STAGE (pinned at top: 0, 100vh) */}
                     <div className="w-full h-screen sticky top-0 overflow-hidden flex items-center justify-center relative">
@@ -341,7 +389,7 @@ export const Expertise = () => {
                   </div>
 
                   {/* MOBILE RESPONSIVE SIMPLE LIST & EDITORIAL HEADER */}
-                  <div className="w-full text-center px-4 pt-10 pb-6 md:hidden">
+                  <div ref={mobileHeaderRef} className="w-full text-center px-4 pt-16 pb-12 md:hidden">
                     <h2 className="font-humane text-[#7567EE] text-5xl uppercase leading-none font-bold mb-2">
                       HOW MAGIC HAPPENS..
                     </h2>
@@ -350,8 +398,8 @@ export const Expertise = () => {
                     </p>
                   </div>
 
-                  <div className="expertise-cards-mobile block md:hidden pb-12">
-                    <div className="expertise-container-mobile">
+                  <div ref={mobileCardsRef} className="expertise-cards-mobile block md:hidden pb-24">
+                    <div className="expertise-container-mobile !gap-24">
 
                       {/* CARD 1: DISCOVER & STRATEGIZE */}
                       <div className="expertise-card">

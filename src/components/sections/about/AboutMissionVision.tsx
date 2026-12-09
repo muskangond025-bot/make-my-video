@@ -123,17 +123,17 @@ export const AboutMissionVision: React.FC = () => {
           </p>
         </div>
 
-        {/* Dual Cards: Centered on Canvas with Natural Compact Height */}
+        {/* Dual Cards: Centered on Canvas with Balanced Width & Equal Height */}
         <div
           ref={cardsContainerRef}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-10 items-stretch max-w-4xl mx-auto"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-10 items-stretch max-w-5xl mx-auto"
         >
           {/* CARD 1: OUR MISSION */}
           <div
             ref={card1Ref}
             onMouseMove={handleCardMouseMove}
             onMouseLeave={handleCardMouseLeave}
-            className="w-full rounded-[30px] bg-white border border-[#141416]/10 p-7 sm:p-9 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none"
+            className="w-full h-full rounded-[30px] bg-white border border-[#141416]/10 p-6 sm:p-9 lg:p-10 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none"
             style={{
               transformStyle: "preserve-3d",
             }}
@@ -151,7 +151,7 @@ export const AboutMissionVision: React.FC = () => {
             </div>
 
             {/* Bottom Action */}
-            <div className="mt-6 pt-2 flex items-center justify-start">
+            <div className="mt-7 pt-2 flex items-center justify-start">
               <BrandButton label="OUR MISSION" size="sm" showArrow={true} />
             </div>
           </div>
@@ -161,7 +161,7 @@ export const AboutMissionVision: React.FC = () => {
             ref={card2Ref}
             onMouseMove={handleCardMouseMove}
             onMouseLeave={handleCardMouseLeave}
-            className="w-full rounded-[30px] bg-white border border-[#141416]/10 p-7 sm:p-9 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none"
+            className="w-full h-full rounded-[30px] bg-white border border-[#141416]/10 p-6 sm:p-9 lg:p-10 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none"
             style={{
               transformStyle: "preserve-3d",
             }}
@@ -174,12 +174,12 @@ export const AboutMissionVision: React.FC = () => {
 
               {/* Body */}
               <p className="typo-body text-[#33303E] font-normal leading-relaxed text-left">
-                At Make My Vid, our vision is to be a leading platform for video content, known for our creativity and commitment to delivering real value to our clients. We aim to empower brands, entrepreneurs, and creators worldwide to effectively share their stories through engaging video content.
+                At Make My Vid, our vision is to be a leading platform for video content, known for our creativity and commitment to delivering real value to our clients. We aim to empower brands, entrepreneurs, and creators worldwide to effectively share their stories through engaging video content. Our goal is to be the preferred partner for diverse video needs, simplifying the process of creating impactful content that resonates with audiences everywhere.
               </p>
             </div>
 
             {/* Bottom Action */}
-            <div className="mt-6 pt-2 flex items-center justify-start">
+            <div className="mt-7 pt-2 flex items-center justify-start">
               <BrandButton label="OUR VISION" size="sm" showArrow={true} />
             </div>
           </div>

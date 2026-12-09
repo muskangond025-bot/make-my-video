@@ -108,6 +108,13 @@ export const RevHero: React.FC = () => {
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
 
+    // Allow vertical touch scrolling on mobile instead of trapping scroll inside OrbitControls
+    const isMobileViewport = () => (container.clientWidth || window.innerWidth) < 768;
+    canvas.style.touchAction = "pan-y";
+    if (isMobileViewport()) {
+      controls.minPolarAngle = Math.PI / 2;
+    }
+
     // -------------------------------------------------------------
     // 2. VIDEO TEXTURE STREAMING ONTO LCD SCREEN
     // -------------------------------------------------------------
@@ -129,9 +136,23 @@ export const RevHero: React.FC = () => {
     // -------------------------------------------------------------
     // 3. MODEL GROUP & GSAP SCROLLTRIGGER (Exact REV Coordinates)
     // -------------------------------------------------------------
+    const getResponsiveLayout = () => {
+      const mobile = isMobileViewport();
+      return {
+        mobile,
+        scale: mobile ? 0.48 : 1,
+        startX: mobile ? 0.22 : 0.65,
+        startY: mobile ? -0.75 : -1.3,
+        endX: mobile ? -0.1 : -0.3,
+        endY: mobile ? -0.95 : -1.75,
+      };
+    };
+
+    const initialLayout = getResponsiveLayout();
     const modelGroup = new THREE.Group();
     // Start position & rotation: rear facing viewer, screen dead center
-    modelGroup.position.set(0.65, -1.3, 0);
+    modelGroup.scale.setScalar(initialLayout.scale);
+    modelGroup.position.set(initialLayout.startX, initialLayout.startY, 0);
     modelGroup.rotation.set(0, Math.PI, 0);
     scene.add(modelGroup);
 
@@ -172,6 +193,7 @@ export const RevHero: React.FC = () => {
               end: "top top",
               scrub: true,
               immediateRender: false,
+              invalidateOnRefresh: true,
             },
           });
 
@@ -188,10 +210,10 @@ export const RevHero: React.FC = () => {
             ease: "none",
           }, 0);
 
-          // Model shifts to bottom left
+          // Model shifts smoothly for desktop / phone framing
           tl.to(modelGroup.position, {
-            x: -0.3,
-            y: -1.75,
+            x: () => getResponsiveLayout().endX,
+            y: () => getResponsiveLayout().endY,
             ease: "none",
           }, 0);
 
@@ -251,11 +273,19 @@ export const RevHero: React.FC = () => {
     // Resize listener
     const handleResize = () => {
       if (!container || !renderer || !camera) return;
-      const w = container.clientWidth;
+      const w = container.clientWidth || window.innerWidth;
       const h = window.innerHeight;
+      const layout = getResponsiveLayout();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      modelGroup.scale.setScalar(layout.scale);
+      if (window.scrollY < 20) {
+        modelGroup.position.set(layout.startX, layout.startY, 0);
+      }
+      controls.minPolarAngle = layout.mobile ? Math.PI / 2 : 0;
+      canvas.style.touchAction = "pan-y";
+      ScrollTrigger.refresh();
       if (isVisible) {
         renderer.render(scene, camera);
       }
@@ -267,6 +297,7 @@ export const RevHero: React.FC = () => {
       stopRenderLoop();
       intersectionObserver.disconnect();
       window.removeEventListener("resize", handleResize);
+      controls.dispose();
       video.pause();
       video.src = "";
       video.load();

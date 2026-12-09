@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 interface Footer3DDogProps {
   onJoinUs?: () => void;
@@ -20,15 +21,27 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
 
     let isDisposed = false;
 
-    // 1. Scene, Camera & WebGL Renderer with ACES Tone Mapping
+    // -------------------------------------------------------------
+    // 1. SCENE, STUDIO CAMERA & RENDERER WITH ACES TONE MAPPING
+    // -------------------------------------------------------------
     const scene = new THREE.Scene();
 
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    const width = container.clientWidth || 1200;
+    const height = container.clientHeight || 520;
 
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 1.3, 7.0);
-    camera.lookAt(0, -0.10, 0);
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+
+    const updateCameraFraming = (w: number, h: number) => {
+      const aspect = w / Math.max(1, h);
+      camera.aspect = aspect;
+      // Pull back gently on narrow portrait phones so the full silhouette + floor text frame cleanly
+      const distZ = aspect < 1.0 ? 8.8 : aspect < 1.5 ? 7.4 : 6.7;
+      const camY = aspect < 1.0 ? 1.25 : 1.05;
+      camera.position.set(0, camY, distZ);
+      camera.lookAt(0, -0.18, 0.1);
+      camera.updateProjectionMatrix();
+    };
+    updateCameraFraming(width, height);
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
@@ -37,52 +50,62 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.04;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // 2. Soft Outdoor Sunlight & Skylight (Balanced, No Blowout)
-    const ambientLight = new THREE.AmbientLight(0xfff6ec, 0.85);
-    scene.add(ambientLight);
+    // Studio IBL environment for natural glossy catchlights in eyes & wet nose
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    roomEnv.dispose();
 
-    // Warm Sun Key Light casting crisp contact shadows directly beneath paws onto the floor
-    const keyLight = new THREE.DirectionalLight(0xffeedd, 1.45);
-    keyLight.position.set(2.0, 7.8, 2.8);
+    // -------------------------------------------------------------
+    // 2. THREE-POINT COMMERCIAL STUDIO LIGHTING
+    // -------------------------------------------------------------
+    // Soft neutral hemisphere skylight + warm sand floor bounce
+    const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xd8cbb8, 0.85);
+    scene.add(hemiLight);
+
+    // Primary softbox key light (upper front-left -> casts crisp natural shadow back-right like reference)
+    const keyLight = new THREE.DirectionalLight(0xfff4e6, 1.55);
+    keyLight.position.set(-2.6, 5.8, 3.8);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 2048;
     keyLight.shadow.mapSize.height = 2048;
-    keyLight.shadow.bias = -0.0002;
-    keyLight.shadow.radius = 1.2;
-    keyLight.shadow.camera.left = -6;
-    keyLight.shadow.camera.right = 6;
-    keyLight.shadow.camera.top = 6;
-    keyLight.shadow.camera.bottom = -6;
+    keyLight.shadow.bias = -0.00015;
+    keyLight.shadow.normalBias = 0.015;
+    keyLight.shadow.radius = 2.6;
+    keyLight.shadow.camera.left = -3.2;
+    keyLight.shadow.camera.right = 3.2;
+    keyLight.shadow.camera.top = 3.2;
+    keyLight.shadow.camera.bottom = -3.2;
     keyLight.shadow.camera.near = 1.0;
-    keyLight.shadow.camera.far = 18;
+    keyLight.shadow.camera.far = 14;
     scene.add(keyLight);
 
-    // Warm Golden Sunlight Backlight / Rim Kicker
-    const sunRimLight = new THREE.DirectionalLight(0xffdfba, 0.95);
-    sunRimLight.position.set(-6, 3.5, -4);
-    scene.add(sunRimLight);
+    // Cool-neutral right fill light for sculptural fur volume without muddying color
+    const fillLight = new THREE.DirectionalLight(0xeef3ff, 0.55);
+    fillLight.position.set(4.5, 2.2, 2.5);
+    scene.add(fillLight);
 
-    // Warm Ambient Fill Light
-    const amberFill = new THREE.PointLight(0xf5dfc8, 0.65, 15);
-    amberFill.position.set(2.5, 0.6, 3);
-    scene.add(amberFill);
+    // Subtle warm backlight rim separating silhouette edges
+    const rimLight = new THREE.DirectionalLight(0xffe9cc, 0.85);
+    rimLight.position.set(2.2, 3.6, -4.5);
+    scene.add(rimLight);
 
-    // Warm Floor Ground Bounce Light
-    const groundBounce = new THREE.DirectionalLight(0xe8ddcc, 0.45);
-    groundBounce.position.set(0, -3.5, 2);
-    scene.add(groundBounce);
+    scene.fog = new THREE.Fog(0xEAE3DB, 14.0, 28.0);
 
-    // Distant atmospheric horizon fog only
-    scene.fog = new THREE.Fog(0xEAE3DB, 16.0, 32.0);
-
-    // 3. Tactile 3D Ground / Floor Plane in exact #EAE3DB tone with architectural tile grid
+    // -------------------------------------------------------------
+    // 3. ARCHITECTURAL FLOOR, "MAKE MY VID" TYPE & REAL CAST SHADOW
+    // -------------------------------------------------------------
     const textureLoader = new THREE.TextureLoader();
+
     const floorTileTexture = textureLoader.load("/textures/floor_tile.jpg?v=floor-v3");
     floorTileTexture.colorSpace = THREE.SRGBColorSpace;
     floorTileTexture.wrapS = THREE.RepeatWrapping;
@@ -90,171 +113,131 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
     floorTileTexture.repeat.set(32, 8);
     floorTileTexture.anisotropy = 8;
 
+    const FLOOR_Y = -1.185;
     const floorGeo = new THREE.PlaneGeometry(80, 24);
-    const floorMat = new THREE.MeshBasicMaterial({
-      map: floorTileTexture,
-    });
+    const floorMat = new THREE.MeshBasicMaterial({ map: floorTileTexture });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.set(0, -1.185, 0.4);
+    floorMesh.position.set(0, FLOOR_Y, 0.4);
     scene.add(floorMesh);
 
-    // Dedicated Full-Width "MAKE MY VID" Floor Typography Plane (Unified in 3D Space)
-    const textTexture = textureLoader.load("/textures/floor_makemyvid_text.png?v=floor-txt-v3");
-    textTexture.colorSpace = THREE.SRGBColorSpace;
-    textTexture.anisotropy = 8;
-
-    const TEXT_ASPECT = 1837 / 220; // Exact aspect ratio of crisp "MAKE MY VID" banner
-    const textGeo = new THREE.PlaneGeometry(1, 1);
-    const textMat = new THREE.MeshBasicMaterial({
-      map: textTexture,
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+    // Real Directional Cast Shadow Plane (captures exact anatomical paw & silhouette shadow)
+    const shadowGeo = new THREE.PlaneGeometry(18, 12);
+    const shadowMat = new THREE.ShadowMaterial({
+      color: 0x1e1812,
+      opacity: 0.24,
     });
-    const textMesh = new THREE.Mesh(textGeo, textMat);
-    textMesh.rotation.x = -Math.PI / 2;
-    textMesh.position.set(0, -1.183, 0.72);
-    scene.add(textMesh);
-
-    const updateTextPlaneSize = (w: number, h: number) => {
-      const vHeight = 2 * (camera.position.z - 0.72) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const vWidth = vHeight * (w / h);
-      const targetWidth = vWidth * 0.95;
-      const targetHeight = targetWidth / TEXT_ASPECT;
-      textMesh.scale.set(targetWidth, targetHeight, 1);
-    };
-    updateTextPlaneSize(width, height);
-
-    // Soft Ground Shadow Contact Plane directly beneath paws and text
-    const shadowGeo = new THREE.PlaneGeometry(80, 24);
-    const shadowMat = new THREE.ShadowMaterial({ opacity: 0.46 });
     const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.set(0, -1.181, 0.4);
+    shadowPlane.position.set(0, FLOOR_Y + 0.004, 0.25);
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    // Dedicated Ambient Occlusion Contact Shadow directly beneath dog paws
-    const createContactShadowTexture = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 256;
-      const ctx = canvas.getContext("2d");
+    // Subtle soft ambient occlusion grounding beneath paws
+    const createSoftAoTexture = () => {
+      const aoCanvas = document.createElement("canvas");
+      aoCanvas.width = 256;
+      aoCanvas.height = 128;
+      const ctx = aoCanvas.getContext("2d");
       if (!ctx) return null;
-
-      ctx.clearRect(0, 0, 512, 256);
+      ctx.clearRect(0, 0, 256, 128);
       ctx.save();
-      ctx.scale(1.0, 0.55);
-      const grad = ctx.createRadialGradient(256, 230, 20, 256, 230, 210);
-      grad.addColorStop(0, "rgba(18, 12, 8, 0.72)");
-      grad.addColorStop(0.35, "rgba(22, 16, 12, 0.48)");
-      grad.addColorStop(0.70, "rgba(35, 25, 18, 0.16)");
-      grad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+      ctx.scale(1.0, 0.5);
+      const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 110);
+      grad.addColorStop(0, "rgba(24, 18, 12, 0.36)");
+      grad.addColorStop(0.5, "rgba(24, 18, 12, 0.14)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(256, 230, 210, 0, Math.PI * 2);
+      ctx.arc(128, 128, 110, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-
-      const tex = new THREE.CanvasTexture(canvas);
+      const tex = new THREE.CanvasTexture(aoCanvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     };
 
-    const contactShadowTex = createContactShadowTexture();
-    const contactShadowGeo = new THREE.PlaneGeometry(2.8, 1.45);
-    const contactShadowMat = new THREE.MeshBasicMaterial({
-      map: contactShadowTex,
+    const aoTex = createSoftAoTexture();
+    const aoGeo = new THREE.PlaneGeometry(2.4, 1.35);
+    const aoMat = new THREE.MeshBasicMaterial({
+      map: aoTex,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.75,
       depthWrite: false,
     });
-    const contactShadow = new THREE.Mesh(contactShadowGeo, contactShadowMat);
-    contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.position.set(0, -1.180, 0.3);
-    scene.add(contactShadow);
+    const aoShadow = new THREE.Mesh(aoGeo, aoMat);
+    aoShadow.rotation.x = -Math.PI / 2;
+    aoShadow.position.set(0, FLOOR_Y + 0.005, 0.25);
+    scene.add(aoShadow);
 
-    // 4. Model Hierarchy & Bone Management
+    // -------------------------------------------------------------
+    // 4. HERO POSE GROUP, BAKED ANIMATION MIXER & BONE REFS
+    // -------------------------------------------------------------
     const dogMasterGroup = new THREE.Group();
+    const BASE_HERO_YAW = -0.44; // Studio 3/4 front-left angle matching reference images
+    dogMasterGroup.position.set(0, FLOOR_Y, 0.25);
+    dogMasterGroup.rotation.y = BASE_HERO_YAW;
     scene.add(dogMasterGroup);
-    dogMasterGroup.position.set(0, -1.185, 0.3);
 
     const bones: Record<string, THREE.Bone> = {};
     const initialQuats: Record<string, THREE.Quaternion> = {};
     const initialPositions: Record<string, THREE.Vector3> = {};
 
-    // 5. Load Rigged Golden Retriever Model with Correct GLTF Alignment
-    const loader = new GLTFLoader();
-
-    // High-resolution photorealistic fur diffuse & normal maps matching Sketchfab Golden Retriever
-    const furDiffuse = textureLoader.load("/textures/dog_diffuse.jpg?v=golden-sketchfab-v5");
-    furDiffuse.colorSpace = THREE.SRGBColorSpace;
-    furDiffuse.flipY = false; // Critical: GLTF 2.0 UV alignment
-    furDiffuse.wrapS = THREE.RepeatWrapping;
-    furDiffuse.wrapT = THREE.RepeatWrapping;
-
     const furNormal = textureLoader.load("/textures/glb_extracted/NormalMap.png");
-    furNormal.flipY = false; // Critical: GLTF 2.0 UV alignment
+    furNormal.flipY = false;
     furNormal.wrapS = THREE.RepeatWrapping;
     furNormal.wrapT = THREE.RepeatWrapping;
 
+    const furRoughness = textureLoader.load("/textures/glb_extracted/roughness.png");
+    furRoughness.flipY = false;
+    furRoughness.wrapS = THREE.RepeatWrapping;
+    furRoughness.wrapT = THREE.RepeatWrapping;
+
+    const furDiffuse = textureLoader.load("/textures/dog_bandhu_brown.jpg?v=bandhu-v1");
+    furDiffuse.colorSpace = THREE.SRGBColorSpace;
+    furDiffuse.flipY = false;
+    furDiffuse.wrapS = THREE.RepeatWrapping;
+    furDiffuse.wrapT = THREE.RepeatWrapping;
+    furDiffuse.anisotropy = 8;
+
+    const loader = new GLTFLoader();
     loader.load(
       "/models/dog_animated.glb",
       (gltf) => {
         if (isDisposed) return;
 
         const model = gltf.scene;
-
-        // Exact preserved scale (not too big, not too small)
         const TARGET_SCALE = 7.5;
         model.scale.set(TARGET_SCALE, TARGET_SCALE, TARGET_SCALE);
         model.updateMatrixWorld(true);
 
-        // Auto-center model and place paws firmly onto the ground floor plane
         const box = new THREE.Box3().setFromObject(model);
         const center = box.getCenter(new THREE.Vector3());
         model.position.x = -center.x;
-        model.position.y = -box.min.y - 0.015; // Paw pads firmly touch floor without gap
+        model.position.y = -box.min.y - 0.015; // Firm paw-to-floor contact
         model.position.z = -center.z;
 
-        // Enhance PBR materials: rich multi-tonal fur, specular sheen, and deep normal depth
+        const studioMat = new THREE.MeshPhysicalMaterial({
+          map: furDiffuse,
+          normalMap: furNormal,
+          normalScale: new THREE.Vector2(0.9, 0.9),
+          roughnessMap: furRoughness,
+          roughness: 0.88,
+          metalness: 0.0,
+          envMapIntensity: 0.8,
+          sheen: 0.45,
+          sheenRoughness: 0.64,
+          sheenColor: new THREE.Color(0xe8be99),
+          fog: false,
+        });
+
         model.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             const mesh = child as THREE.Mesh;
             mesh.castShadow = true;
             mesh.receiveShadow = true;
-
-            if (mesh.material) {
-              const enhancedMat = new THREE.MeshStandardMaterial({
-                map: furDiffuse,
-                normalMap: furNormal,
-                normalScale: new THREE.Vector2(1.25, 1.25),
-                roughness: 0.62,
-                metalness: 0.0,
-                color: new THREE.Color(0xffffff),
-                fog: false,
-              });
-
-              // Subtle natural sun rim light catching hair follicles
-              enhancedMat.onBeforeCompile = (shader) => {
-                shader.fragmentShader = shader.fragmentShader.replace(
-                  "#include <dithering_fragment>",
-                  `
-                  #include <dithering_fragment>
-                  float fresnel = pow(1.0 - max(dot(vNormal, normalize(-vViewPosition)), 0.0), 3.0);
-                  gl_FragColor.rgb += vec3(0.48, 0.32, 0.16) * fresnel * 0.35;
-                  `
-                );
-              };
-
-              mesh.material = enhancedMat;
-              mesh.material.needsUpdate = true;
-            }
+            mesh.material = studioMat;
           }
-
           if ((child as THREE.Bone).isBone) {
             const bone = child as THREE.Bone;
             bones[bone.name] = bone;
@@ -272,16 +255,18 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       }
     );
 
-    // 6. Cursor Tracking & Kinematics Engine with Floor Plane Raycasting
+    // -------------------------------------------------------------
+    // 5. CURSOR TRACKING & LOCOMOTION ENGINE (RESTORED WORKING)
+    // -------------------------------------------------------------
     const targetPos = {
       x: 0,
-      y: -1.185,
+      y: FLOOR_Y,
       z: 0.3,
     };
 
     const currentPos = {
       x: 0,
-      y: -1.185,
+      y: FLOOR_Y,
       z: 0.3,
       speed: 0,
       rotationY: 0,
@@ -308,31 +293,26 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       lastMouseMoveTime = performance.now();
       isUserControlling = true;
 
-      const clientX = e.clientX;
-      const clientY = e.clientY;
-
-      const normX = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
-      const normY = -Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+      const normX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1));
+      const normY = -Math.max(-1, Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
 
       currentPos.normX = normX;
       currentPos.normY = normY;
 
       const vHeightAtDog = 2 * (camera.position.z - 0.3) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const vWidthAtDog = vHeightAtDog * camera.aspect;
-      const maxDogX = Math.max(2.4, (vWidthAtDog / 2) - 1.2);
+      const maxDogX = Math.max(2.4, vWidthAtDog / 2 - 1.2);
 
       targetPos.x = THREE.MathUtils.clamp(normX * maxDogX, -maxDogX, maxDogX);
-      targetPos.z = THREE.MathUtils.clamp(0.35 - (normY * 0.95), -0.85, 1.35);
-      targetPos.y = -1.185;
+      targetPos.z = THREE.MathUtils.clamp(0.35 - normY * 0.95, -0.85, 1.35);
+      targetPos.y = FLOOR_Y;
     };
 
     const handlePointerLeave = () => {
-      isUserControlling = false;
-      targetPos.x = 0;
-      targetPos.z = 0.35;
-      targetPos.y = -1.185;
-      currentPos.normX = 0;
-      currentPos.normY = 0;
+      // Freeze target at current position so dog never walks or turns head automatically
+      targetPos.x = currentPos.x;
+      targetPos.z = currentPos.z;
+      targetPos.y = FLOOR_Y;
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -360,8 +340,10 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       bone.quaternion.copy(q0).premultiply(delta);
     };
 
-    // 7. Smooth Animation Render Loop with Continuous Locomotion Blending
-    let animId: number;
+    // -------------------------------------------------------------
+    // 6. SMOOTH RENDER LOOP (INTERSECTION-GATED)
+    // -------------------------------------------------------------
+    let animId = 0;
     let lastTime = performance.now();
 
     const animate = (currentTime: number) => {
@@ -369,21 +351,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
 
       const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
       lastTime = currentTime;
-
-      if (isUserControlling && currentTime - lastMouseMoveTime > 3000) {
-        isUserControlling = false;
-      }
-
-      if (!isUserControlling) {
-        const vHeightAtDog = 2 * (camera.position.z - 0.3) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-        const vWidthAtDog = vHeightAtDog * camera.aspect;
-        const maxDogX = Math.max(2.4, (vWidthAtDog / 2) - 1.2);
-
-        const roamTime = currentTime * 0.00072;
-        targetPos.x = Math.sin(roamTime) * (maxDogX * 0.65);
-        targetPos.z = 0.35 + Math.cos(roamTime * 1.5) * 0.55;
-        currentPos.normX = targetPos.x / maxDogX;
-      }
 
       const dx = targetPos.x - currentPos.x;
       const dz = targetPos.z - currentPos.z;
@@ -418,13 +385,12 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
         currentPos.x += dirX * moveDist;
         currentPos.z += dirZ * moveDist;
       }
-      currentPos.y = -1.185;
+      currentPos.y = FLOOR_Y;
 
       const targetWeight = THREE.MathUtils.clamp(currentPos.speed / (MAX_WALK_SPEED * 0.75), 0.0, 1.0);
       currentPos.locomotionWeight = THREE.MathUtils.damp(currentPos.locomotionWeight, targetWeight, 7.5, dt);
       const lw = currentPos.locomotionWeight;
 
-      // Turning heading
       let targetHeading = currentPos.rotationY;
       if (dist > 0.20 && currentPos.speed > 0.08) {
         const moveAngle = Math.atan2(dx, dz);
@@ -458,7 +424,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       const kneeBend = 0.54 * lw;
       const ankleBend = 0.22 * lw;
 
-      // Quadruped diagonal trot
       rotateBoneAxis("Dog_l_FrontLeg_HipSHJnt", AXIS_X, Math.sin(p) * legSwing);
       rotateBoneAxis("Dog_l_FrontLeg_KneeSHJnt", AXIS_INV_X, Math.max(0, Math.cos(p)) * kneeBend);
       rotateBoneAxis("Dog_l_FrontLeg_AnkleSHJnt", AXIS_INV_X, Math.max(0, Math.cos(p)) * ankleBend);
@@ -475,7 +440,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       rotateBoneAxis("Dog_l_HindLeg_Knee1SHJnt", AXIS_INV_X, Math.max(0, Math.cos(p + Math.PI)) * kneeBend);
       rotateBoneAxis("Wolf_l_HindLeg_AnkleSHJnt", AXIS_INV_X, Math.max(0, -Math.sin(p + Math.PI)) * 0.32 * lw);
 
-      // Spine & harmonic bounce
       const strideBounce = -Math.sin(p * 2) * 0.024 * lw;
       const breathBounce = Math.sin(currentPos.breathPhase) * 0.006 * (1.0 - lw);
 
@@ -487,7 +451,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       rotateBoneAxis("DogROOTSHJnt", AXIS_Y, Math.sin(p) * 0.08 * lw);
       rotateBoneAxis("Dog_Spine_TopSHJnt", AXIS_Y, -Math.sin(p) * 0.06 * lw);
 
-      // Dynamic tail wag
       const tailBones = ["Dog_Tail_01_02SHJnt", "Dog_Tail_01_03SHJnt", "Dog_Tail_01_04SHJnt", "Dog_Tail_01_05SHJnt"];
       const idleTailWag = Math.sin(currentPos.wagPhase * 2.5) * 0.18 * (1.0 - lw);
 
@@ -497,7 +460,6 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
         rotateBoneAxis(tName, AXIS_Y, dynamicTailWag + idleTailWag * (1.0 + i * 0.2));
       });
 
-      // Joyous panting jaw & ears
       const jawAngle = THREE.MathUtils.lerp(
         0.18 + Math.sin(currentPos.breathPhase * 2.8) * 0.04,
         0.26 + Math.sin(p * 2) * 0.08,
@@ -507,9 +469,8 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       rotateBoneAxis("Dog_l_Ear_01_01SHJnt", AXIS_Z, Math.sin(p * 2 - 0.4) * 0.28 * lw);
       rotateBoneAxis("Dog_r_Ear_01_01SHJnt", AXIS_Z, -Math.sin(p * 2 - 0.4) * 0.28 * lw);
 
-      // Gaze Tracking
-      const cursorOffset = currentPos.normX - (currentPos.x / 6.5);
-      const targetLookYaw = THREE.MathUtils.clamp(cursorOffset * 0.45 - (currentPos.rotationY * 0.35), -0.45, 0.45);
+      const cursorOffset = currentPos.normX - currentPos.x / 6.5;
+      const targetLookYaw = THREE.MathUtils.clamp(cursorOffset * 0.45 - currentPos.rotationY * 0.35, -0.45, 0.45);
       const targetLookPitch = THREE.MathUtils.clamp(-currentPos.normY * 0.16, -0.14, 0.12);
 
       currentPos.lookYaw = THREE.MathUtils.damp(currentPos.lookYaw, targetLookYaw, 7.8, dt);
@@ -519,15 +480,13 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       rotateBoneEuler("Dog_Neck_01SHJnt", currentPos.lookPitch * 0.40 + headBob, currentPos.lookYaw * 0.40);
       rotateBoneEuler("Dog_Neck_TopSHJnt", currentPos.lookPitch * 0.60, currentPos.lookYaw * 0.60, currentPos.lookYaw * 0.05);
 
-      // Apply master group position
       dogMasterGroup.position.set(currentPos.x, currentPos.y, currentPos.z);
       dogMasterGroup.rotation.y = currentPos.rotationY;
       dogMasterGroup.rotation.z = currentPos.rotationZ;
 
-      // Contact shadow hugs floor directly beneath paws
-      contactShadow.position.x = currentPos.x;
-      contactShadow.position.z = currentPos.z;
-      contactShadow.rotation.z = currentPos.rotationY;
+      aoShadow.position.x = currentPos.x;
+      aoShadow.position.z = currentPos.z;
+      aoShadow.rotation.z = currentPos.rotationY;
 
       renderer.render(scene, camera);
     };
@@ -555,7 +514,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
           stopRenderLoop();
         }
       },
-      { rootMargin: "300px 0px" }
+      { rootMargin: "250px 0px" }
     );
     intersectionObserver.observe(container);
 
@@ -564,11 +523,9 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       const newW = container.clientWidth;
       const newH = container.clientHeight;
       if (newW === 0 || newH === 0) return;
-      camera.aspect = newW / newH;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      updateCameraFraming(newW, newH);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(newW, newH);
-      updateTextPlaneSize(newW, newH);
       if (isVisible) {
         renderer.render(scene, camera);
       }
@@ -587,6 +544,19 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mouseleave", handlePointerLeave);
       window.removeEventListener("blur", handlePointerLeave);
+      floorGeo.dispose();
+      floorMat.dispose();
+      floorTileTexture.dispose();
+      shadowGeo.dispose();
+      shadowMat.dispose();
+      aoGeo.dispose();
+      aoMat.dispose();
+      aoTex?.dispose();
+      furNormal.dispose();
+      furRoughness.dispose();
+      furDiffuse.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
       renderer.dispose();
     };
   }, []);
@@ -594,137 +564,137 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[420px] sm:h-[480px] md:h-[520px] lg:h-[560px] overflow-hidden select-none cursor-crosshair flex items-center justify-center bg-[#EAE3DB] bg-dots-pattern"
+      className="relative w-full h-[460px] sm:h-[500px] md:h-[540px] lg:h-[580px] overflow-hidden select-none cursor-default flex items-center justify-center bg-[#EAE3DB] bg-dots-pattern"
       style={{
         backgroundColor: "#EAE3DB",
       }}
     >
-      {/* ✦ Subtle Sparkling Star Ornaments */}
+      {/* Subtle Studio Star Ornaments */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <span
-          className="absolute top-10 left-[14%] text-blue-500/35 text-sm animate-pulse"
+          className="hidden sm:inline absolute top-10 left-[14%] text-blue-500/35 text-sm animate-pulse"
           style={{ animationDuration: "3.2s" }}
         >
           ✦
         </span>
         <span
-          className="absolute top-16 right-[18%] text-[#2563EB]/40 text-base animate-pulse"
+          className="hidden sm:inline absolute top-16 right-[18%] text-[#2563EB]/40 text-base animate-pulse"
           style={{ animationDuration: "4.2s" }}
         >
           ✦
         </span>
         <span
-          className="absolute bottom-28 left-[22%] text-amber-600/30 text-xs animate-pulse"
+          className="absolute bottom-28 left-[16%] sm:left-[22%] text-amber-600/30 text-xs animate-pulse"
           style={{ animationDuration: "2.6s" }}
         >
           ✦
         </span>
         <span
-          className="absolute bottom-16 right-[20%] text-blue-600/35 text-xs animate-pulse"
+          className="absolute bottom-16 right-[14%] sm:right-[20%] text-blue-600/35 text-xs animate-pulse"
           style={{ animationDuration: "3.6s" }}
         >
           ✦
         </span>
-        <span className="absolute top-1/2 left-[5%] text-zinc-400/35 text-xs">
-          ✦
-        </span>
       </div>
 
-      {/* Top-Left Block: Logo & Tagline */}
-      <div className="absolute top-8 left-6 sm:top-10 sm:left-10 lg:left-16 z-30 pointer-events-auto flex flex-col items-start max-w-[260px] sm:max-w-xs text-left">
-        <a
-          href="/"
-          className="flex items-center transition-opacity hover:opacity-85"
-          aria-label="Make My Vid Home"
-        >
-          <img
-            src="https://storage.googleapis.com/mkv_imagesbackend/navbar_logo/677e52686d8ba_navbarlogo.png"
-            alt="MAKE MY VID"
-            className="h-7 sm:h-8 w-auto object-contain"
-          />
-        </a>
-
-        <p
-          className="text-black font-bold text-xs sm:text-sm tracking-wide mt-2.5 leading-relaxed"
-          style={{ color: "#000000" }}
-        >
-          ELEVATING/ EMPOWERING/ EVOLVING Brands through videos.
-        </p>
-      </div>
-
-      {/* Right Block: Directory Navigation Columns */}
-      <div className="absolute top-8 right-6 sm:top-10 sm:right-10 lg:right-16 z-30 pointer-events-auto flex items-start gap-10 sm:gap-14 lg:gap-20 text-left">
-        {/* Column 1: Home, About, Join Us, Blogs */}
-        <div className="flex flex-col gap-3 sm:gap-3.5">
+      {/* Top Overlay Header: Responsive layout that never crowds on phone */}
+      <div className="absolute top-6 sm:top-10 inset-x-5 sm:inset-x-10 lg:inset-x-16 z-30 pointer-events-none flex items-start justify-between gap-4">
+        {/* Top-Left Block: Logo & Tagline */}
+        <div className="pointer-events-auto flex flex-col items-start max-w-[165px] sm:max-w-xs text-left">
           <a
             href="/"
-            className="text-sm sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
-            style={{ color: "#000000" }}
+            className="flex items-center transition-opacity hover:opacity-85"
+            aria-label="Make My Vid Home"
           >
-            Home
+            <img
+              src="https://storage.googleapis.com/mkv_imagesbackend/navbar_logo/677e52686d8ba_navbarlogo.png"
+              alt="MAKE MY VID"
+              className="h-6 sm:h-8 w-auto object-contain"
+            />
           </a>
-          <a
-            href="#about"
-            className="text-sm sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
+
+          <p
+            className="text-black font-bold text-[11px] sm:text-sm tracking-wide mt-2 leading-snug sm:leading-relaxed"
             style={{ color: "#000000" }}
           >
-            About
-          </a>
-          <button
-            type="button"
-            onClick={onJoinUs}
-            className="text-left text-sm sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200 cursor-pointer"
-            style={{ color: "#000000" }}
-          >
-            Join Us
-          </button>
-          <a
-            href="#archive"
-            className="text-sm sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
-            style={{ color: "#000000" }}
-          >
-            Blogs
-          </a>
+            ELEVATING/ EMPOWERING/ EVOLVING Brands through videos.
+          </p>
         </div>
 
-        {/* Column 2: Projects, Services, Support */}
-        <div className="flex flex-col gap-3 sm:gap-3.5">
-          <a
-            href="#projects"
-            className="text-sm sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
-            style={{ color: "#000000" }}
-          >
-            Projects
-          </a>
-          <a
-            href="#expertise"
-            className="text-sm sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
-            style={{ color: "#000000" }}
-          >
-            Services
-          </a>
-          <a
-            href="#faq"
-            className="text-sm sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
-            style={{ color: "#000000" }}
-          >
-            Support
-          </a>
+        {/* Right Block: Directory Navigation Columns */}
+        <div className="pointer-events-auto flex items-start gap-5 sm:gap-14 lg:gap-20 text-left">
+          {/* Column 1: Home, About, Join Us, Blogs */}
+          <div className="flex flex-col gap-2 sm:gap-3.5">
+            <a
+              href="/"
+              className="text-xs sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
+              style={{ color: "#000000" }}
+            >
+              Home
+            </a>
+            <a
+              href="#about"
+              className="text-xs sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
+              style={{ color: "#000000" }}
+            >
+              About
+            </a>
+            <button
+              type="button"
+              onClick={onJoinUs}
+              className="text-left text-xs sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200 cursor-pointer"
+              style={{ color: "#000000" }}
+            >
+              Join Us
+            </button>
+            <a
+              href="#archive"
+              className="text-xs sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
+              style={{ color: "#000000" }}
+            >
+              Blogs
+            </a>
+          </div>
+
+          {/* Column 2: Projects, Services, Support */}
+          <div className="flex flex-col gap-2 sm:gap-3.5">
+            <a
+              href="#projects"
+              className="text-xs sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
+              style={{ color: "#000000" }}
+            >
+              Projects
+            </a>
+            <a
+              href="#expertise"
+              className="text-xs sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
+              style={{ color: "#000000" }}
+            >
+              Services
+            </a>
+            <a
+              href="#faq"
+              className="text-xs sm:text-base font-bold text-black hover:text-blue-600 transition-colors duration-200"
+              style={{ color: "#000000" }}
+            >
+              Support
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* 100% Unified WebGL Canvas (Floor, Shadow, Typography & Animated Dog) */}
+      {/* 100% Unified WebGL Canvas (Floor, Shadow, Typography & Studio Dog) */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full z-20 pointer-events-none"
       />
 
-      {/* Loading state indicator */}
+      {/* Subtle loading state */}
       {isLoading && (
-        <div className="absolute inset-0 z-25 flex items-center justify-center pointer-events-none bg-[#EAE3DB]/80 backdrop-blur-xs">
+        <div className="absolute inset-0 z-25 flex items-center justify-center pointer-events-none bg-[#EAE3DB]/60 backdrop-blur-xs">
           <div className="flex items-center gap-2 text-zinc-700 font-mono text-xs uppercase tracking-widest font-semibold">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
-            Loading 3D Golden Retriever...
+            <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
+            Preparing Studio Companion...
           </div>
         </div>
       )}

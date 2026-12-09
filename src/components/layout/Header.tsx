@@ -47,6 +47,7 @@ export const Header = () => {
   const isScrolledRef = useRef(false);
   const isHiddenRef = useRef(false);
   const lastScrollY = useRef(0);
+  const scrollAccRef = useRef(0);
 
   // Mount detection
   useEffect(() => {
@@ -61,41 +62,58 @@ export const Header = () => {
     }
   }, [isOpen, pathname]);
 
-  // Smart auto-hide with direction detection, rAF batching & buffer:
+  // Smart auto-hide with accumulated directional scroll threshold (prevents downward flash & jitter):
   useEffect(() => {
     let ticking = false;
+    lastScrollY.current = Math.max(0, window.scrollY);
 
     const updateScroll = () => {
       ticking = false;
       const currentScrollY = Math.max(0, window.scrollY);
       const delta = currentScrollY - lastScrollY.current;
+      lastScrollY.current = currentScrollY;
 
-      const nextScrolled = currentScrollY > 20;
-      if (nextScrolled !== isScrolledRef.current) {
-        isScrolledRef.current = nextScrolled;
-        setIsScrolled(nextScrolled);
+      if (delta > 0) {
+        if (scrollAccRef.current < 0) scrollAccRef.current = 0;
+        scrollAccRef.current += delta;
+      } else if (delta < 0) {
+        if (scrollAccRef.current > 0) scrollAccRef.current = 0;
+        scrollAccRef.current += delta;
       }
 
       let nextHidden = isHiddenRef.current;
+      let nextScrolled = isScrolledRef.current;
 
       if (isOpen) {
         nextHidden = false;
-      } else if (currentScrollY <= 80) {
+        nextScrolled = currentScrollY > 20;
+        scrollAccRef.current = 0;
+      } else if (currentScrollY <= 20) {
         nextHidden = false;
-      } else if (Math.abs(delta) >= 10) {
-        if (delta > 0 && currentScrollY > 120) {
+        nextScrolled = false;
+        scrollAccRef.current = 0;
+      } else {
+        if (scrollAccRef.current >= 8) {
           nextHidden = true;
-        } else if (delta < 0) {
+        } else if (scrollAccRef.current <= -32) {
           nextHidden = false;
         }
+
+        // Only reveal the cream backdrop when header is visible (never flash it while hiding from top)
+        if (!nextHidden) {
+          nextScrolled = true;
+        }
+      }
+
+      if (nextScrolled !== isScrolledRef.current) {
+        isScrolledRef.current = nextScrolled;
+        setIsScrolled(nextScrolled);
       }
 
       if (nextHidden !== isHiddenRef.current) {
         isHiddenRef.current = nextHidden;
         setIsHidden(nextHidden);
       }
-
-      lastScrollY.current = currentScrollY;
     };
 
     const handleScroll = () => {

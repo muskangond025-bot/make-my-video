@@ -103,7 +103,7 @@ export const Expertise = () => {
           trigger: pinWrapperRef.current,
           start: "top top",
           end: "bottom bottom",
-          scrub: 2.5, // Slow, weighty damping across the entire section
+          scrub: 2.85, // Gentle +15% weighted damping across fast scroll flicks
         }
       });
 
@@ -231,7 +231,7 @@ export const Expertise = () => {
       });
 
       gsap.set(mobileCards, {
-        y: () => window.innerHeight * 0.9,
+        y: () => window.innerHeight * 0.85,
         scale: 0.92,
         opacity: 0,
         transformOrigin: "center center",
@@ -241,9 +241,9 @@ export const Expertise = () => {
       const mobileTl = gsap.timeline({
         scrollTrigger: {
           trigger: mobilePin,
-          start: "top top",
+          start: "top 75%",
           end: "bottom bottom",
-          scrub: 1.8,
+          scrub: 2.1,
         },
       });
 
@@ -267,7 +267,7 @@ export const Expertise = () => {
           { y: 0, scale: 1, opacity: 1, duration: 2.2, ease: "smoothSlideUp" },
           idx === 0 ? "<0.4" : "<0.45"
         );
-        mobileTl.to({}, { duration: isLast ? 1.0 : 0.85 });
+        mobileTl.to({}, { duration: isLast ? 0.25 : 0.7 });
         if (!isLast) {
           mobileTl.to(card, { y: -60, scale: 0.94, opacity: 0, duration: 1.2, ease: "smoothSlideUp" });
         }
@@ -297,7 +297,7 @@ export const Expertise = () => {
 
       {/* 1. TRUSTED BY HEADING & 3D 35MM CINEMA FILMSTRIP MARQUEE */}
       <section
-        className="w-full overflow-hidden select-none pt-8 pb-4 sm:pt-12 sm:pb-6"
+        className="w-full overflow-hidden select-none pt-5 pb-0 sm:pt-12 sm:pb-6"
         style={{
           width: "100vw",
           maxWidth: "100vw",
@@ -308,7 +308,7 @@ export const Expertise = () => {
         }}
       >
         {/* Centered Editorial "TRUSTED BY" Header */}
-        <div className="w-full flex flex-col items-center justify-center text-center px-4 mb-5 sm:mb-7">
+        <div className="w-full flex flex-col items-center justify-center text-center px-4 mb-3 sm:mb-7">
           <span className="text-[11px] sm:text-xs font-mono tracking-[0.35em] uppercase text-[#6E6B7B] font-semibold mb-2">
             CLIENTS &amp; COMMERCIAL PARTNERS
           </span>
@@ -319,7 +319,7 @@ export const Expertise = () => {
         </div>
 
         {/* 3D 35mm Celluloid Ribbon with Client Logos */}
-        <CinemaFilmStrip3D className="w-full h-[190px] sm:h-[230px] md:h-[265px]" speed={1.1} />
+        <CinemaFilmStrip3D className="w-full h-[155px] sm:h-[230px] md:h-[265px]" speed={1.1} />
       </section>
 
       {/* 2. MAIN EXPERTISE SECTION - EFFORTLESS 3-STAGE CINEMATIC STAGE */}
@@ -327,11 +327,11 @@ export const Expertise = () => {
         <div className="expertise-outer w-full">
           <div className="padding-global w-full">
             <div className="container-large w-full">
-              <div className="expertise-inner w-full">
+              <div className="expertise-inner w-full !py-0 md:!py-10">
                 <div className="expertise-border w-full !border-0 !border-none !rounded-none">
 
-                  {/* BALANCED PIN WRAPPER (680vh: 580vh active scroll for slow unified heading, description & card entry) */}
-                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "680vh" }}>
+                  {/* BALANCED PIN WRAPPER (750vh: +15% gentler scroll travel for slow unified heading, description & card entry) */}
+                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "750vh" }}>
 
                     {/* STICKY STAGE (pinned at top: 0, 100vh) */}
                     <div className="w-full h-screen sticky top-0 overflow-hidden flex items-center justify-center relative">
@@ -452,7 +452,7 @@ export const Expertise = () => {
                   </div>
 
                   {/* MOBILE SEQUENTIAL PINNED FLOW (< 768px): Same Heading -> Description -> Cards 1/2/3 Flow */}
-                  <div ref={mobileHeaderRef} className="w-full relative block md:hidden" style={{ height: "500vh" }}>
+                  <div ref={mobileHeaderRef} className="w-full relative block md:hidden" style={{ height: "350vh" }}>
                     <div className="w-full h-[100dvh] sticky top-0 overflow-hidden flex items-center justify-center relative">
                       {/* Soft Ambient Spotlight Glow */}
                       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
@@ -484,7 +484,7 @@ export const Expertise = () => {
                       <div ref={mobileCardsRef} className="relative w-full h-full flex items-center justify-center z-20 pointer-events-auto">
                         {/* CARD 1: DISCOVER & STRATEGIZE */}
                         <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
-                          <div className="media !h-[440px] !max-h-[70dvh]">
+                          <div className="media !h-[510px] !max-h-[72dvh]">
                             <div className="expertise-front is--1">
                               <div className="card-inner-top pt-2">
                                 <div className="text-size-large text-weight-medium is--title typo-h3">DISCOVER &amp; STRATEGIZE</div>
@@ -504,7 +504,7 @@ export const Expertise = () => {
 
                         {/* CARD 2: CREATE & PRODUCE */}
                         <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
-                          <div className="media !h-[440px] !max-h-[70dvh]">
+                          <div className="media !h-[510px] !max-h-[72dvh]">
                             <div className="expertise-front is--2">
                               <div className="card-inner-top pt-2">
                                 <div className="text-size-large text-weight-medium is--title typo-h3">CREATE &amp; PRODUCE</div>
@@ -524,7 +524,7 @@ export const Expertise = () => {
 
                         {/* CARD 3: DELIVER & GROW */}
                         <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
-                          <div className="media !h-[440px] !max-h-[70dvh]">
+                          <div className="media !h-[510px] !max-h-[72dvh]">
                             <div className="expertise-front is--3">
                               <div className="card-inner-top pt-2">
                                 <div className="text-size-large text-weight-medium is--title typo-h3">DELIVER &amp; GROW</div>

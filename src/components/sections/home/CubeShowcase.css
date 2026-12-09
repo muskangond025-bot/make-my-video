@@ -120,7 +120,7 @@
   transform-style: preserve-3d;
   will-change: transform;
   transform: translate3d(0, 0, 0);
-  animation: rubiksCubeFloat 20s infinite ease-in-out;
+  animation: rubiksCubeFloat 20s infinite linear;
 }
 
 /* AUTHENTIC WHITE RUBIK'S CUBE FACE (CRISP WHITE CHASSIS & SEAMS) */
@@ -383,14 +383,19 @@
 }
 
 @media (max-width: 768px) {
+  .cube-section-wrapper {
+    min-height: auto;
+    padding-top: 20px;
+    padding-bottom: 84px;
+  }
   .cube-header-wrapper {
-    margin-bottom: 56px;
+    margin-bottom: 52px;
   }
   .cube-archive-list {
-    margin-top: 64px;
+    margin-top: 60px;
     gap: 6px;
   }
   .cube-list-item {
-    padding: 15px 0;
+    padding: 13px 0;
   }
 }

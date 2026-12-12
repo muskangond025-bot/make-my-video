@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { BlogPost, BLOGS_DATA } from "@/data/blogsData";
 import { BrandButton } from "@/components/shared/BrandButton";
@@ -133,9 +134,102 @@ export const BlogFeaturedShowcase: React.FC<BlogFeaturedShowcaseProps> = ({
         </div>
 
         {/* ========================================================================= */}
-        {/* INTERACTIVE TRACK DECK (SMOOTH 3-SECOND CYCLE)                            */}
+        {/* MOBILE TRACK PILL STRIP + SHOWCASE CARD (< 768px only)                    */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="md:!hidden flex flex-col gap-4">
+          <div className="w-full overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex items-center gap-2 w-max">
+              {TRACKS.map((track, idx) => {
+                const isActive = idx === activeTrackIndex;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    onClick={() => {
+                      setIsPaused(true);
+                      setActiveTrackIndex(idx);
+                    }}
+                    className="relative px-3.5 py-2 rounded-full text-xs font-mono font-bold whitespace-nowrap border border-[#141416]/12 bg-white/80 cursor-pointer"
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="blogMasterclassMobilePill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-[#141416]"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 flex items-center gap-1.5 ${
+                        isActive ? "text-white" : "text-[#4A4658]"
+                      }`}
+                    >
+                      <span className={isActive ? "text-[#D5FF3F]" : "text-[#7567EE]"}>
+                        {track.index}
+                      </span>
+                      <span>{track.linkedCategory}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTrack.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full rounded-[26px] overflow-hidden bg-white border border-[#141416]/12 p-4 shadow-[0_18px_42px_rgba(20,20,22,0.08)] flex flex-col gap-4"
+            >
+              <div className="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden bg-black/5 border border-[#141416]/10">
+                <Image
+                  src={activeTrack.image}
+                  alt={activeTrack.title}
+                  fill
+                  className="object-cover"
+                  sizes="100vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-3 left-3.5 right-3.5 z-10">
+                  <div className="text-2xl font-heading font-black text-[#D5FF3F] leading-none mb-0.5">
+                    {activeTrack.impactStat}
+                  </div>
+                  <div className="text-[10px] font-mono text-white/90 uppercase tracking-wider">
+                    {activeTrack.impactLabel}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-heading font-black uppercase text-[#141416] tracking-tight leading-snug mb-2">
+                  {activeTrack.title}
+                </h3>
+                <p className="text-xs text-[#33303E] leading-relaxed font-normal">
+                  {activeTrack.summary}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-[#141416]/10 flex flex-col gap-2.5">
+                <BrandButton onClick={handleReadGuide} label="READ FEATURED BLUEPRINT" size="sm" />
+                <button
+                  type="button"
+                  onClick={handleFilterCategory}
+                  className="text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 cursor-pointer font-semibold self-start"
+                >
+                  <span className="text-[#141416]">Filter Related Publications</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#7567EE]" />
+                </button>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* ========================================================================= */}
+        {/* INTERACTIVE TRACK DECK (>= 768px Desktop/Tablet - UNCHANGED)              */}
+        {/* ========================================================================= */}
+        <div className="!hidden md:!grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* ----------------------------------------------------------------------- */}
           {/* LEFT RAIL: Track Selector Tabs with Animated Progress (5 Cols)          */}
           {/* ----------------------------------------------------------------------- */}

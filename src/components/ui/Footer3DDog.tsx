@@ -35,10 +35,11 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
       const aspect = w / Math.max(1, h);
       camera.aspect = aspect;
       // Pull back gently on narrow portrait phones so the full silhouette + floor text frame cleanly
-      const distZ = aspect < 1.0 ? 8.8 : aspect < 1.5 ? 7.4 : 6.7;
-      const camY = aspect < 1.0 ? 1.25 : 1.05;
+      const distZ = aspect < 1.0 ? 9.4 : aspect < 1.5 ? 7.4 : 6.7;
+      const camY = aspect < 1.0 ? 1.48 : 1.05;
+      const lookY = aspect < 1.0 ? -0.05 : -0.18;
       camera.position.set(0, camY, distZ);
-      camera.lookAt(0, -0.18, 0.1);
+      camera.lookAt(0, lookY, 0.1);
       camera.updateProjectionMatrix();
     };
     updateCameraFraming(width, height);
@@ -567,7 +568,7 @@ export const Footer3DDog: React.FC<Footer3DDogProps> = ({ onJoinUs }) => {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[460px] sm:h-[500px] md:h-[540px] lg:h-[580px] overflow-hidden select-none cursor-default flex items-center justify-center bg-[#EAE3DB] bg-dots-pattern"
+      className="relative w-full h-[520px] sm:h-[500px] md:h-[540px] lg:h-[580px] overflow-hidden select-none cursor-default flex items-center justify-center bg-[#EAE3DB] bg-dots-pattern"
       style={{
         backgroundColor: "#EAE3DB",
       }}

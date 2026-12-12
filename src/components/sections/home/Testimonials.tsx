@@ -1,5 +1,6 @@
 "use client";
 import React, { useRef, useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 
 const testimonials = [
@@ -53,8 +54,15 @@ const TestimonialQuote = ({ text }: { text: string; active?: boolean }) => {
 
 export const Testimonials = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [swipeDirection, setSwipeDirection] = useState<number>(1);
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const testimonialsRef = useRef<HTMLDivElement>(null);
+
+  const goToTestimonial = (nextIdx: number) => {
+    const wrapped = (nextIdx + testimonials.length) % testimonials.length;
+    setSwipeDirection(nextIdx >= activeIndex ? 1 : -1);
+    setActiveIndex(wrapped);
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -155,110 +163,146 @@ export const Testimonials = () => {
 
   const handlePrev = (e: React.MouseEvent) => {
     e.preventDefault();
+    setSwipeDirection(-1);
     setActiveIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1));
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.preventDefault();
+    setSwipeDirection(1);
     setActiveIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1));
   };
 
   if (isMobile) {
+    const activeTestimonial = testimonials[activeIndex] || testimonials[0];
     return (
-      <section id="testimonials" className="section-testimonials-mobile w-full bg-[#EAE3DB] text-[#141416] py-14">
-        <div className="padding-global">
-          <div className="container-large">
-            <div className="testimonials-inner">
+      <section id="testimonials" className="section-testimonials-mobile w-full bg-[#EAE3DB] text-[#141416] py-12 px-4 sm:px-8 overflow-hidden select-none">
+        <div className="w-full max-w-[640px] mx-auto">
+          <div className="testimonials-inner flex flex-col">
 
-              {/* Tagline */}
-              <div className="top-tagline">
-                <div className="text-size-regular text-[#7567EE] text-weight-bold">WHAT OTHERS</div>
-                <div className="plus-icon w-embed text-[#7567EE]">
-                  <svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+            {/* Tagline & Counter */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col items-center text-center gap-2 mb-6"
+            >
+              <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                <span className="text-xs sm:text-sm text-[#7567EE] font-bold tracking-[0.18em] uppercase">
+                  WHAT OTHERS
+                </span>
+                <span className="text-[#7567EE] inline-flex">
+                  <svg width="20" height="20" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M18.5083 11.7651V0.197266H12.8586V9.46042L9.01862 12.8732H0.5V18.369H11.9317L18.5083 11.7651Z" fill="currentColor" />
                     <path d="M14.4917 20.6294L14.4917 32.1973L20.1414 32.1973L20.1414 22.9341L23.9814 19.5214L32.5 19.5214L32.5 14.0255L21.0683 14.0255L14.4917 20.6294Z" fill="currentColor" />
                   </svg>
-                </div>
-                <div className="text-size-regular text-[#141416] text-weight-bold">SAY ABOUT MAKE MY VID</div>
+                </span>
+                <span className="text-xs sm:text-sm text-[#141416] font-bold tracking-[0.18em] uppercase">
+                  SAY ABOUT MAKE MY VID
+                </span>
               </div>
+              <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#4A4658]">
+                SWIPE STORY &bull; {String(activeIndex + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}
+              </span>
+            </motion.div>
 
-              {/* Slider View */}
-              <div className="testimonial-slider w-full mt-8">
-                <div className="flex flex-col gap-6">
-                  {testimonials.map((t, idx) => (
-                    <div
-                      key={idx}
-                      className="flex flex-col gap-5"
-                      style={{ display: activeIndex === idx ? 'flex' : 'none' }}
-                    >
-                      <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white p-4 relative flex items-center justify-center border border-[#7567EE]/25 shadow-xl">
-                        <img src={t.photo} alt={t.name} className="w-full h-full object-contain rounded-xl" />
+            {/* Swipeable Testimonial Card */}
+            <div className="testimonial-slider w-full">
+              <AnimatePresence mode="wait" custom={swipeDirection}>
+                <motion.div
+                  key={activeIndex}
+                  custom={swipeDirection}
+                  initial={{ opacity: 0, x: swipeDirection * 40, scale: 0.97 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: -swipeDirection * 40, scale: 0.97 }}
+                  transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.22}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -45 || info.velocity.x < -280) {
+                      goToTestimonial(activeIndex + 1);
+                    } else if (info.offset.x > 45 || info.velocity.x > 280) {
+                      goToTestimonial(activeIndex - 1);
+                    }
+                  }}
+                  className="bg-white/90 backdrop-blur-md rounded-[28px] p-4 sm:p-6 border border-[#141416]/10 shadow-[0_20px_48px_rgba(20,20,22,0.12)] flex flex-col gap-4 touch-pan-y cursor-grab active:cursor-grabbing"
+                >
+                  <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden bg-[#141416] relative flex items-center justify-center border border-[#7567EE]/20">
+                    <img
+                      src={activeTestimonial.photo}
+                      alt={activeTestimonial.name}
+                      className="w-full h-full object-cover object-center pointer-events-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+                    <span className="absolute bottom-2.5 right-3 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-wider text-[#D5FF3F]">
+                      VERIFIED CLIENT
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-2.5">
+                    <p className="text-lg sm:text-xl text-[#141416] font-heading font-bold uppercase leading-snug">
+                      &ldquo;{activeTestimonial.quote}&rdquo;
+                    </p>
+                    <p className="text-[#4A4658] text-xs sm:text-sm leading-relaxed">
+                      {activeTestimonial.subQuote}
+                    </p>
+                    <div className="flex items-center gap-3.5 pt-3 mt-1 border-t border-[#141416]/8">
+                      <div className="w-11 h-11 rounded-full overflow-hidden bg-white border border-black/15 p-1 flex-shrink-0 shadow-xs">
+                        <img src={activeTestimonial.avatar} alt={activeTestimonial.company} className="w-full h-full object-contain rounded-full" />
                       </div>
-
-                      <div className="flex flex-col gap-3">
-                        <p className="text-xl text-[#141416] font-heading font-bold uppercase leading-tight">
-                          {t.quote}
-                        </p>
-                        <p className="text-[#4A4658] text-sm leading-relaxed">
-                          &ldquo;{t.subQuote}&rdquo;
-                        </p>
-                        <div className="flex items-center gap-4 mt-2">
-                          <div className="w-12 h-12 rounded-full overflow-hidden bg-white border border-black/20 p-1 flex-shrink-0">
-                            <img src={t.avatar} alt={t.company} className="w-full h-full object-contain rounded-full" />
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-black font-extrabold text-sm uppercase">{t.name}</span>
-                            <span className="text-black/80 text-xs font-bold uppercase">{t.role} • {t.company}</span>
-                          </div>
-                        </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-black font-extrabold text-sm uppercase truncate">{activeTestimonial.name}</span>
+                        <span className="text-[#7567EE] text-[11px] font-bold uppercase truncate">{activeTestimonial.role} &bull; {activeTestimonial.company}</span>
                       </div>
-                    </div>
-                  ))}
-
-                  {/* High-Contrast Dot Indicators & Arrow Controls */}
-                  <div className="flex justify-between items-center mt-4 pt-3 border-t border-[#141416]/10">
-                    <div className="flex items-center gap-2.5">
-                      {testimonials.map((t, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setActiveIndex(idx)}
-                          aria-label={`View testimonial from ${t.name}`}
-                          className="h-2.5 rounded-full transition-all cursor-pointer"
-                          style={{
-                            width: activeIndex === idx ? '22px' : '10px',
-                            backgroundColor: activeIndex === idx ? '#7567EE' : 'rgba(20, 20, 22, 0.25)',
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={handlePrev}
-                        aria-label="Previous testimonial"
-                        className="w-11 h-11 rounded-full flex items-center justify-center !border-2 !border-solid !border-[#7567EE] bg-white text-[#141416] hover:bg-[#7567EE] hover:text-white transition-colors shadow-sm cursor-pointer"
-                      >
-                        <svg width="18" height="18" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg" className="rotate-180">
-                          <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleNext}
-                        aria-label="Next testimonial"
-                        className="w-11 h-11 rounded-full flex items-center justify-center !border-2 !border-solid !border-[#7567EE] bg-white text-[#141416] hover:bg-[#7567EE] hover:text-white transition-colors shadow-sm cursor-pointer"
-                      >
-                        <svg width="18" height="18" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
-                        </svg>
-                      </button>
                     </div>
                   </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* High-Contrast Dot Indicators & Arrow Controls */}
+              <div className="flex justify-between items-center mt-5 px-1">
+                <div className="flex items-center gap-2">
+                  {testimonials.map((t, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => goToTestimonial(idx)}
+                      aria-label={`View testimonial from ${t.name}`}
+                      className="h-2.5 rounded-full transition-all duration-300 cursor-pointer"
+                      style={{
+                        width: activeIndex === idx ? '24px' : '10px',
+                        backgroundColor: activeIndex === idx ? '#7567EE' : 'rgba(20, 20, 22, 0.22)',
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    aria-label="Previous testimonial"
+                    className="w-10 h-10 rounded-full flex items-center justify-center border-2 border-[#7567EE] bg-white hover:bg-[#7567EE] active:scale-95 transition-all shadow-sm cursor-pointer group"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg" className="rotate-180 text-[#141416] group-hover:text-white">
+                      <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label="Next testimonial"
+                    className="w-10 h-10 rounded-full flex items-center justify-center border-2 border-[#7567EE] bg-[#141416] hover:bg-[#7567EE] active:scale-95 transition-all shadow-sm cursor-pointer group"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 41 37" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-[#D5FF3F] group-hover:text-white">
+                      <path d="M0.500008 21.7256L0.5 15.5L34.7563 17.229L16.5207 6.72555L16.5207 0.5L40.5 18.5269L16.5207 36.5L16.5207 30.5451L35.0306 19.9213L0.500008 21.7256Z" fill="currentColor" />
+                    </svg>
+                  </button>
                 </div>
               </div>
-
             </div>
+
           </div>
         </div>
       </section>

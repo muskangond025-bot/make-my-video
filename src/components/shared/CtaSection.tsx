@@ -96,10 +96,17 @@ export const CtaSection: React.FC = () => {
       {/* 2. Giant Typography + Overlaid Pill Capsule Centerpiece */}
       <div className="relative w-full max-w-[1440px] flex items-center justify-center my-4 sm:my-auto">
         
+        <style>{`
+          @media (max-width: 767px) {
+            .cta-humane-title {
+              font-size: clamp(86px, 22vw, 140px) !important;
+            }
+          }
+        `}</style>
         {/* Giant Blue/Indigo Humane Font Typography */}
         <div
           ref={lettersRef}
-          className="flex items-center justify-center w-full leading-[0.8] tracking-[-0.015em] text-[#7567EE] uppercase font-medium overflow-hidden"
+          className="cta-humane-title flex items-center justify-center w-full leading-[0.8] tracking-[-0.015em] text-[#7567EE] uppercase font-medium overflow-hidden"
           style={{
             fontFamily: "'Humane', sans-serif",
             fontSize: "clamp(130px, 22vw, 340px)",
@@ -121,7 +128,7 @@ export const CtaSection: React.FC = () => {
           <a
             ref={pillRef}
             href="#contact"
-            className="group flex items-center gap-3 sm:gap-5 bg-[#17171A] hover:bg-[#1C1C20] border-2 border-white/25 hover:border-white/60 rounded-full pl-6 sm:pl-9 pr-3 sm:pr-4 py-2.5 sm:py-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)] transition-colors duration-200 cursor-pointer"
+            className="group flex items-center gap-2.5 sm:gap-5 bg-[#17171A] hover:bg-[#1C1C20] border-2 border-white/25 hover:border-white/60 rounded-full pl-5 sm:pl-9 pr-2.5 sm:pr-4 py-2 sm:py-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)] transition-colors duration-200 cursor-pointer"
           >
             {/* Contact Label with Distinct Ring Highlight */}
             <span className="font-heading font-black text-xl sm:text-2xl md:text-3xl text-white tracking-wider flex items-center relative">

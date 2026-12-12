@@ -53,12 +53,12 @@ export const JoinForm: React.FC = () => {
       className="relative py-8 sm:py-16 px-4 sm:px-8 max-w-[1360px] mx-auto w-full select-none"
     >
       {/* Outer Rounded Stage Container (Exact Visual Match to Support Page) */}
-      <div className="relative rounded-[36px] sm:rounded-[48px] bg-white border border-[#141416]/10 text-[#141416] p-6 sm:p-10 lg:p-14 overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.06)]">
+      <div className="relative rounded-[26px] sm:rounded-[48px] bg-white border border-[#141416]/10 text-[#141416] p-4 sm:p-10 lg:p-14 overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.06)]">
         
         {/* ========================================================================= */}
         {/* MAIN TWO-COLUMN SPLIT: LEFT (TITLE + CALENDAR), RIGHT (FORM)              */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           
           {/* ----------------------------------------------------------------------- */}
           {/* LEFT COLUMN: JOIN US HEADER & INTERVIEW CALENDAR WIDGET (5 COLS)        */}
@@ -95,7 +95,7 @@ export const JoinForm: React.FC = () => {
             </div>
 
             {/* Interactive Embedded Calendar Widget (Preferred Interview / Availability Date) */}
-            <div className="w-full rounded-[24px] bg-[#F8F6F2] border border-[#141416]/10 p-5 sm:p-6 shadow-sm">
+            <div className="w-full rounded-[20px] sm:rounded-[24px] bg-[#F8F6F2] border border-[#141416]/10 p-4 sm:p-6 shadow-sm">
               {/* Calendar Header with Month & Year */}
               <div className="flex items-center justify-between pb-4 border-b border-[#141416]/10 mb-4">
                 <span className="text-base font-sans font-bold text-[#141416] tracking-wide">

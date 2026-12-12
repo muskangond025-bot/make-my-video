@@ -82,7 +82,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
       {/* Modal Container */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl max-h-[92vh] bg-[#F3EBDD] text-[#141416] rounded-[28px] sm:rounded-[38px] border border-[#141416]/20 shadow-[0_30px_90px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden relative"
+        className="w-full max-w-4xl max-h-[92dvh] md:max-h-[92vh] bg-[#F3EBDD] text-[#141416] rounded-[24px] sm:rounded-[38px] border border-[#141416]/20 shadow-[0_30px_90px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden relative"
       >
         {/* Dynamic Reading Progress Bar */}
         <div
@@ -91,7 +91,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         />
 
         {/* Modal Top Header Bar */}
-        <div className="flex items-center justify-between px-6 sm:px-8 py-4 border-b border-[#141416]/10 bg-[#EAE3DB]/80 backdrop-blur-md relative z-20">
+        <div className="flex items-center justify-between px-4 sm:px-8 py-3.5 sm:py-4 border-b border-[#141416]/10 bg-[#EAE3DB]/80 backdrop-blur-md relative z-20">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-[#7567EE] animate-pulse" />
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#4A4658]">
@@ -114,10 +114,10 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-[#141416] text-white hover:bg-[#7567EE] flex items-center justify-center transition-colors cursor-pointer shadow-sm"
+              className="w-9 h-9 rounded-full bg-[#141416] hover:bg-[#7567EE] flex items-center justify-center transition-colors cursor-pointer shadow-sm"
               aria-label="Close article modal"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 text-white" />
             </button>
           </div>
         </div>
@@ -126,7 +126,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-8 space-y-8 select-text"
+          className="flex-1 overflow-y-auto px-4 sm:px-10 lg:px-14 py-6 sm:py-8 space-y-6 sm:space-y-8 select-text"
         >
           {/* Article Meta Row */}
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#4A4658] border-b border-[#141416]/10 pb-4">

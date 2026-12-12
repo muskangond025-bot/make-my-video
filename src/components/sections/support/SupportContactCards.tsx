@@ -41,7 +41,10 @@ export const SupportContactCards: React.FC = () => {
   useEffect(() => {
     if (typeof window === "undefined" || !containerRef.current) return;
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    // Desktop & Tablet (>= 768px): Exact original tilted slide-up entrance
+    mm.add("(min-width: 768px)", () => {
       const cards = cardRefs.current.filter(Boolean) as HTMLDivElement[];
       if (!cardsContainerRef.current || cards.length === 0) return;
 
@@ -51,7 +54,6 @@ export const SupportContactCards: React.FC = () => {
         // already registered
       }
 
-      // Initial State: Cards tilted (-2.5deg, 0deg, +2.5deg), offset down at y: 90, scaled at 0.92, zero opacity
       cards.forEach((card, i) => {
         const tilt = i === 0 ? -2.5 : i === 2 ? 2.5 : 0;
         gsap.set(card, {
@@ -64,7 +66,6 @@ export const SupportContactCards: React.FC = () => {
         });
       });
 
-      // Smooth Slide-Up Entrance Timeline
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: cardsContainerRef.current,
@@ -87,9 +88,31 @@ export const SupportContactCards: React.FC = () => {
           i === 0 ? 0 : "<0.18"
         );
       });
-    }, containerRef);
+    });
 
-    return () => ctx.revert();
+    // Mobile (< 768px): Clean staggered vertical slide-up without sideways tilt
+    mm.add("(max-width: 767px)", () => {
+      const cards = cardRefs.current.filter(Boolean) as HTMLDivElement[];
+      cards.forEach((card) => {
+        gsap.fromTo(
+          card,
+          { y: 26, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      });
+    });
+
+    return () => mm.revert();
   }, []);
 
   return (
@@ -109,7 +132,7 @@ export const SupportContactCards: React.FC = () => {
           }}
           onMouseMove={handleCardMouseMove}
           onMouseLeave={handleCardMouseLeave}
-          className="w-full rounded-[32px] bg-white border-2 border-[#141416]/10 p-8 sm:p-9 shadow-[0_10px_35px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer transition-colors duration-300"
+          className="w-full rounded-[24px] md:rounded-[32px] bg-white border-2 border-[#141416]/10 p-5 sm:p-9 shadow-[0_10px_35px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer transition-colors duration-300"
           style={{ transformStyle: "preserve-3d" }}
         >
           <div className="space-y-6">
@@ -185,7 +208,7 @@ export const SupportContactCards: React.FC = () => {
           }}
           onMouseMove={handleCardMouseMove}
           onMouseLeave={handleCardMouseLeave}
-          className="w-full rounded-[32px] bg-white border-2 border-[#141416]/10 p-8 sm:p-9 shadow-[0_10px_35px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer transition-colors duration-300"
+          className="w-full rounded-[24px] md:rounded-[32px] bg-white border-2 border-[#141416]/10 p-5 sm:p-9 shadow-[0_10px_35px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer transition-colors duration-300"
           style={{ transformStyle: "preserve-3d" }}
         >
           <div className="space-y-6">
@@ -240,7 +263,7 @@ export const SupportContactCards: React.FC = () => {
           }}
           onMouseMove={handleCardMouseMove}
           onMouseLeave={handleCardMouseLeave}
-          className="w-full rounded-[32px] bg-white border-2 border-[#141416]/10 p-8 sm:p-9 shadow-[0_10px_35px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer transition-colors duration-300"
+          className="w-full rounded-[24px] md:rounded-[32px] bg-white border-2 border-[#141416]/10 p-5 sm:p-9 shadow-[0_10px_35px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer transition-colors duration-300"
           style={{ transformStyle: "preserve-3d" }}
         >
           <div className="space-y-6">

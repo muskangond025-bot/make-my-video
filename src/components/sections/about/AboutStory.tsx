@@ -179,7 +179,7 @@ export const AboutStory: React.FC = () => {
           ref={stageRef}
           onMouseMove={handleCardMouseMove}
           onMouseLeave={handleCardMouseLeave}
-          className="w-full relative rounded-[32px] sm:rounded-[44px] overflow-hidden shadow-[0_25px_60px_rgba(20,20,22,0.18)] border border-[#141416]/10 p-6 sm:p-10 lg:p-14 min-h-[540px] sm:min-h-[620px] lg:min-h-[700px] flex flex-col justify-end text-left will-change-transform transition-shadow duration-300 hover:shadow-[0_30px_70px_rgba(20,20,22,0.25)]"
+          className="w-full relative rounded-[28px] sm:rounded-[44px] overflow-hidden shadow-[0_25px_60px_rgba(20,20,22,0.18)] border border-[#141416]/10 p-5 sm:p-10 lg:p-14 min-h-[560px] sm:min-h-[620px] lg:min-h-[700px] flex flex-col justify-end text-left will-change-transform transition-shadow duration-300 hover:shadow-[0_30px_70px_rgba(20,20,22,0.25)]"
         >
           {/* Background Image Layer with Parallax & Exactly 20% Dark Overlay */}
           <div ref={imageRef} className="absolute inset-0 z-0 pointer-events-none">
@@ -195,7 +195,7 @@ export const AboutStory: React.FC = () => {
             <div className="absolute inset-0 bg-black/20 pointer-events-none" />
 
             {/* Subtle Bottom Vignette in Marked Zone for High Text Readability */}
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 via-black/25 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-[70%] sm:h-1/2 bg-gradient-to-t from-black/80 sm:from-black/60 via-black/45 sm:via-black/25 to-transparent pointer-events-none" />
           </div>
 
           {/* Decorative Corner Viewfinder Reticles inside Box */}
@@ -207,7 +207,16 @@ export const AboutStory: React.FC = () => {
           {/* ======================================================================= */}
           {/* WRITTEN NARRATIVE DATA: INCREASED TEXT SIZE AS REQUESTED                */}
           {/* ======================================================================= */}
-          <div className="relative z-10 w-full max-w-4xl flex flex-col justify-end text-left pt-20 sm:pt-28">
+          <div className="relative z-10 w-full max-w-4xl flex flex-col justify-end text-left pt-28 sm:pt-28">
+            {!isTypingComplete && (
+              <button
+                type="button"
+                onClick={handleSkipOrComplete}
+                className="md:!hidden self-start mb-3 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-[#D5FF3F] cursor-pointer"
+              >
+                <span className="text-[#D5FF3F]">Tap to read full story ↗</span>
+              </button>
+            )}
             <div
               ref={textContainerRef}
               onClick={!isTypingComplete ? handleSkipOrComplete : undefined}

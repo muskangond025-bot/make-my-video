@@ -294,7 +294,7 @@ export const Header = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -16, scale: 0.96 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-20 sm:top-24 left-4 sm:left-8 md:left-12 lg:left-16 z-50 w-[calc(100%-2rem)] sm:w-[410px] max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-[#FAF8F5] border border-[#141416]/10 p-3 sm:p-4 shadow-[0_28px_80px_rgba(0,0,0,0.22)] select-none overflow-hidden"
+              className="fixed top-[4.5rem] sm:top-24 left-3 sm:left-8 md:left-12 lg:left-16 z-50 w-[calc(100%-1.5rem)] sm:w-[410px] max-w-[430px] max-h-[calc(100dvh-5.5rem)] sm:max-h-none overflow-y-auto sm:overflow-hidden rounded-[28px] sm:rounded-[36px] bg-[#FAF8F5] border border-[#141416]/10 p-3 sm:p-4 shadow-[0_28px_80px_rgba(0,0,0,0.22)] select-none"
               role="dialog"
               aria-label="Navigation Menu"
             >

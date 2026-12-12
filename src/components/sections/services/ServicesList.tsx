@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import React, { useRef, useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ALL_SERVICES_CATALOG } from "@/data/servicesPageData";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
@@ -58,6 +57,8 @@ export const ServicesList: React.FC<ServicesListProps> = ({ searchQuery = "" }) 
   const pinnedStageRef = useRef<HTMLDivElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const [mobileIndex, setMobileIndex] = useState(0);
+  const [mobileDirection, setMobileDirection] = useState(1);
 
   // Mobile horizontal swipe gesture: converts horizontal drag into scroll advancement
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -96,8 +97,9 @@ export const ServicesList: React.FC<ServicesListProps> = ({ searchQuery = "" }) 
     );
   });
 
-  // Fast & Responsive GSAP Pinned Stage (Header + Cards pinned together)
+  // Fast & Responsive GSAP Pinned Stage (Desktop >= 768px only)
   useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) return;
     if (!pinSectionRef.current || !pinnedStageRef.current || !cardsContainerRef.current) return;
 
     const ctx = gsap.context(() => {
@@ -154,8 +156,127 @@ export const ServicesList: React.FC<ServicesListProps> = ({ searchQuery = "" }) 
     return () => ctx.revert();
   }, [filteredServices.length]);
 
+  const goToMobileService = (nextIdx: number) => {
+    if (filteredServices.length === 0) return;
+    const wrapped = (nextIdx + filteredServices.length) % filteredServices.length;
+    setMobileDirection(nextIdx >= mobileIndex ? 1 : -1);
+    setMobileIndex(wrapped);
+  };
+
+  useEffect(() => {
+    setMobileIndex(0);
+  }, [searchQuery]);
+
+  const activeMobileService = filteredServices[mobileIndex] || filteredServices[0];
+
   return (
-    <section ref={pinSectionRef} className="relative w-full overflow-visible bg-[#EAE3DB]">
+    <>
+      {/* ================================================================= */}
+      {/* MOBILE SWIPEABLE SERVICE DECK (< 768px only)                      */}
+      {/* ================================================================= */}
+      <section className="md:!hidden relative w-full bg-[#EAE3DB] py-10 px-4 overflow-hidden select-none">
+        <div className="max-w-[440px] mx-auto">
+          <div className="mb-5 border-b border-[#141416]/10 pb-4 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="typo-h1 font-heading font-black tracking-tight uppercase text-[#141416]">
+                WIDE RANGE <span className="font-serif italic font-normal text-[#7567EE]">OF SERVICES</span>
+              </h2>
+            </div>
+            {filteredServices.length > 0 && (
+              <span className="font-mono text-xs font-bold tracking-widest text-[#4A4658] flex-shrink-0">
+                {String(mobileIndex + 1).padStart(2, "0")} / {String(filteredServices.length).padStart(2, "0")}
+              </span>
+            )}
+          </div>
+
+          {activeMobileService && (() => {
+            const imageSrc = SERVICE_IMAGES[activeMobileService.id] || "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=1200&auto=format&fit=crop";
+            const [line1, line2] = getTwoLineTitle(activeMobileService.id, activeMobileService.title);
+
+            return (
+              <div className="relative">
+                <AnimatePresence mode="wait" custom={mobileDirection}>
+                  <motion.div
+                    key={activeMobileService.id}
+                    custom={mobileDirection}
+                    initial={{ opacity: 0, x: mobileDirection * 36, scale: 0.97 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: -mobileDirection * 36, scale: 0.97 }}
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -45 || info.velocity.x < -280) {
+                        goToMobileService(mobileIndex + 1);
+                      } else if (info.offset.x > 45 || info.velocity.x > 280) {
+                        goToMobileService(mobileIndex - 1);
+                      }
+                    }}
+                    className="rounded-[26px] bg-[#141416] text-white border border-[#7567EE]/35 p-4 shadow-[0_22px_50px_rgba(20,20,22,0.28)] flex flex-col gap-3.5 touch-pan-y cursor-grab active:cursor-grabbing"
+                  >
+                    <div className="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden bg-black">
+                      <img
+                        src={imageSrc}
+                        alt={activeMobileService.title}
+                        className="w-full h-full object-cover object-center pointer-events-none"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
+                      <span className="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-wider text-[#D5FF3F]">
+                        SWIPE SERVICE ↔
+                      </span>
+                    </div>
+
+                    <div className="space-y-2 px-1">
+                      <h3 className="text-xl font-heading font-black uppercase leading-tight text-white">
+                        {line1} {line2 && <span className="text-[#9D92F5]">{line2}</span>}
+                      </h3>
+                      <p className="text-xs text-[#EAE3DB]/80 leading-relaxed font-sans">
+                        {activeMobileService.description}
+                      </p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {filteredServices.length > 1 && (
+                  <div className="mt-4 flex items-center justify-between gap-4 px-1">
+                    <div className="flex-1 h-1.5 rounded-full bg-[#141416]/10 overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full bg-[#7567EE]"
+                        animate={{ width: `${((mobileIndex + 1) / filteredServices.length) * 100}%` }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => goToMobileService(mobileIndex - 1)}
+                        aria-label="Previous service"
+                        className="w-10 h-10 rounded-full bg-white border border-[#141416]/15 flex items-center justify-center shadow-xs active:scale-95 transition-transform cursor-pointer"
+                      >
+                        <ArrowLeft className="w-4 h-4 text-[#141416]" strokeWidth={2.25} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => goToMobileService(mobileIndex + 1)}
+                        aria-label="Next service"
+                        className="w-10 h-10 rounded-full bg-[#141416] flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer"
+                      >
+                        <ArrowRight className="w-4 h-4 text-[#D5FF3F]" strokeWidth={2.5} />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* DESKTOP & TABLET HORIZONTAL PINNED STAGE (>= 768px - UNCHANGED)   */}
+      {/* ================================================================= */}
+      <section ref={pinSectionRef} className="!hidden md:!block relative w-full overflow-visible bg-[#EAE3DB]">
       
       {/* Pinned Stage: Holds both Header and Cards so the header never scrolls away */}
       <div
@@ -243,5 +364,6 @@ export const ServicesList: React.FC<ServicesListProps> = ({ searchQuery = "" }) 
 
       </div>
     </section>
+    </>
   );
 };

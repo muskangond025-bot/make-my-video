@@ -5,11 +5,13 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export const RevHero: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const stickyStageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rotatingWords = ["FILMS", "CREATIVE DIRECTION", "SOCIAL MEDIA", "SCRIPTING"];
   const [wordIndex, setWordIndex] = useState(0);
@@ -35,9 +37,10 @@ export const RevHero: React.FC = () => {
     // 1. THREE.JS SCENE, CAMERA, RENDERER
     // -------------------------------------------------------------
     const scene = new THREE.Scene();
+    const stageEl = stickyStageRef.current;
 
-    let width = container.clientWidth || window.innerWidth;
-    let height = window.innerHeight;
+    let width = stageEl?.clientWidth || container.clientWidth || window.innerWidth;
+    let height = stageEl?.clientHeight || window.innerHeight;
 
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     camera.position.set(0, 0, 5);
@@ -137,20 +140,20 @@ export const RevHero: React.FC = () => {
     // 3. MODEL GROUP & GSAP SCROLLTRIGGER (Exact REV Coordinates)
     // -------------------------------------------------------------
     const getResponsiveLayout = () => {
-      const w = container.clientWidth || window.innerWidth;
-      const h = window.innerHeight || 800;
+      const w = stageEl?.clientWidth || container.clientWidth || window.innerWidth;
+      const h = stageEl?.clientHeight || window.innerHeight || 800;
       const mobile = w < 768;
       const aspect = w / h;
-      const mobileScale = Math.min(0.32, Math.max(0.2, aspect * 0.48));
+      const mobileScale = Math.min(0.42, Math.max(0.28, aspect * 0.65));
       return {
         mobile,
         scale: mobile ? mobileScale : 1,
         startX: mobile ? 0 : 0.65,
-        startY: mobile ? -0.52 : -1.3,
+        startY: mobile ? -0.62 : -1.3,
         endX: mobile ? 0 : -0.3,
         endY: mobile ? -0.45 : -1.75,
-        endCamZ: mobile ? 10.5 : 12,
-        endCamY: mobile ? 0.6 : 1,
+        endCamZ: mobile ? 10.2 : 12,
+        endCamY: mobile ? 0.55 : 1,
       };
     };
 
@@ -223,12 +226,14 @@ export const RevHero: React.FC = () => {
             ease: "none",
           }, 0);
 
-          // Hero text fade out during scroll
+          // Hero text fade out during scroll:
+          // On desktop, fade early; on mobile, keep Hero text crisp and visible while camera rotates, fading only near exit
+          const isPhone = isMobileViewport();
           tl.to(".hero-text-overlay", {
             opacity: 0,
-            y: -40,
+            y: isPhone ? -24 : -40,
             ease: "none",
-          }, 0);
+          }, isPhone ? 0.65 : 0);
         }, container);
 
         return () => stCtx.revert();
@@ -241,9 +246,14 @@ export const RevHero: React.FC = () => {
 
     // Render loop with IntersectionObserver
     let isVisible = false;
+    const clock = new THREE.Clock();
 
     const render = () => {
       if (isDisposed || !isVisible) return;
+      if (isMobileViewport() && window.scrollY < 30) {
+        const elapsed = clock.getElapsedTime();
+        modelGroup.position.y = initialLayout.startY + Math.sin(elapsed * 1.3) * 0.035;
+      }
       controls.update();
       renderer.render(scene, camera);
       animationFrameId = requestAnimationFrame(render);
@@ -279,8 +289,8 @@ export const RevHero: React.FC = () => {
     // Resize listener
     const handleResize = () => {
       if (!container || !renderer || !camera) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = window.innerHeight;
+      const w = stageEl?.clientWidth || container.clientWidth || window.innerWidth;
+      const h = stageEl?.clientHeight || window.innerHeight;
       const layout = getResponsiveLayout();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -315,33 +325,67 @@ export const RevHero: React.FC = () => {
   return (
     <>
       {/* ------------------------------------------------------------- */}
-      {/* SECTION ONE (200vh Scroll Height matching REV)                */}
+      {/* SECTION ONE (175vh Mobile / 200vh Desktop Scroll Height)      */}
       {/* ------------------------------------------------------------- */}
       <section
         ref={containerRef}
         id="home"
-        className="relative w-full h-[200vh] bg-[#010101] text-white select-none overflow-visible"
+        className="relative w-full h-[175vh] md:h-[200vh] bg-[#010101] text-white select-none overflow-visible"
       >
-        {/* 1. STICKY 3D CAMERA EXPERIENCE (100vh Sticky Viewport) */}
-        <div className="sticky top-0 left-0 w-full h-screen z-10 pointer-events-auto">
+        {/* 1. STICKY 3D CAMERA EXPERIENCE (100dvh Mobile / 100vh Desktop Sticky Viewport) */}
+        <div
+          ref={stickyStageRef}
+          className="sticky top-0 left-0 w-full h-[100dvh] md:h-screen z-10 pointer-events-auto overflow-hidden md:overflow-visible"
+        >
+          {/* Ambient Lavender Cinema Halo behind 3D Camera on Mobile */}
+          <div
+            className="md:!hidden absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 w-[82vw] h-[82vw] max-w-[360px] rounded-full bg-[#7567EE]/18 blur-[72px] pointer-events-none z-0"
+            aria-hidden="true"
+          />
+
           <canvas
             ref={canvasRef}
-            className="w-full h-full cursor-grab active:cursor-grabbing block"
+            className="w-full h-full cursor-grab active:cursor-grabbing block max-md:relative max-md:z-10"
+          />
+
+          {/* Subtle top & bottom readability gradient on mobile so white text always pops */}
+          <div
+            className="md:!hidden absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none z-[15]"
+            aria-hidden="true"
           />
 
           {/* Authentic rohanjoshi.in Hero Overlay */}
-          <div className="hero-text-overlay absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-4 sm:p-8 lg:p-14 fluid-container w-full transition-opacity duration-300">
+          <div className="hero-text-overlay absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-4 sm:p-8 lg:p-14 fluid-container w-full md:transition-opacity md:duration-300">
             <div className="flex justify-between items-start pt-16 sm:pt-20">
               <div className="flex flex-col items-start max-w-2xl">
-                <span className="typo-caption font-mono uppercase tracking-[0.25em] text-zinc-400">
+                <span className="max-md:inline-flex max-md:items-center max-md:gap-2 typo-caption font-mono uppercase tracking-[0.22em] md:tracking-[0.25em] text-zinc-200 md:text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D5FF3F] animate-pulse md:!hidden" />
                   Make My Vid &bull; Creative Studio
                 </span>
-                <h1 className="typo-h1 font-bold tracking-tight text-white uppercase mt-2 font-heading">
+
+                <h1 className="typo-h1 font-bold tracking-tight text-white uppercase mt-2 font-heading max-md:leading-[1.04] max-md:drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">
                   Elevating Brand
                 </h1>
-                <h2 className="typo-h3 font-light text-zinc-300 tracking-wide mt-1.5 flex flex-wrap items-center gap-2">
-                  Through{" "}
-                  <span className="font-semibold text-[#7567EE] transition-all duration-500">
+
+                <h2 className="typo-h3 font-light text-zinc-100 md:text-zinc-300 tracking-wide mt-2 md:mt-1.5 flex flex-wrap items-center gap-2">
+                  <span>Through</span>
+                  {/* Mobile animated keyword pill (< 768px) */}
+                  <span className="md:!hidden relative inline-flex items-center overflow-hidden min-h-[1.45em] px-3 py-0.5 rounded-full bg-[#7567EE]/25 border border-[#9C91F7]/50">
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={rotatingWords[wordIndex]}
+                        initial={{ y: 18, opacity: 0, filter: "blur(4px)" }}
+                        animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                        exit={{ y: -18, opacity: 0, filter: "blur(4px)" }}
+                        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                        className="font-semibold text-[#C4BCFF] inline-block"
+                      >
+                        {rotatingWords[wordIndex]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                  {/* Desktop original rotating keyword (>= 768px) */}
+                  <span className="!hidden md:!inline font-semibold text-[#7567EE] transition-all duration-500">
                     {rotatingWords[wordIndex]}
                   </span>
                 </h2>
@@ -349,17 +393,32 @@ export const RevHero: React.FC = () => {
             </div>
 
             {/* Bottom info bar */}
-            <div className="pb-6 sm:pb-8 flex justify-between items-end text-zinc-500 typo-caption font-mono">
-              <span>[ SONY CINEMA FX &bull; 4K WORKFLOW ]</span>
+            <div className="pb-6 max-md:pb-4 sm:pb-8 flex justify-between items-end max-md:items-center text-zinc-500 max-md:text-zinc-200 typo-caption font-mono max-md:gap-3">
+              <span className="max-md:text-[11px] max-md:tracking-wider">
+                [ SONY CINEMA FX &bull; 4K WORKFLOW ]
+              </span>
+
               <span className="hidden sm:inline">&bull; DRAG TO ROTATE 3D CAMERA</span>
+
+              {/* Mobile Scroll Cue Pill (< 768px only) */}
+              <div className="md:!hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] tracking-[0.18em] uppercase text-zinc-200 backdrop-blur-md">
+                <span>SCROLL</span>
+                <motion.span
+                  animate={{ y: [0, 3, 0] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                  className="text-[#D5FF3F] font-bold"
+                >
+                  ↓
+                </motion.span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* 2. ScrollTrigger Target for 200vh Scroll Height */}
-        <div className="absolute top-0 left-0 w-full h-[200vh] pointer-events-none">
-          <div className="w-full h-screen" />
-          <div className="one-two w-full h-screen" />
+        {/* 2. ScrollTrigger Target for Scroll Height */}
+        <div className="absolute top-0 left-0 w-full h-[175vh] md:h-[200vh] pointer-events-none">
+          <div className="w-full h-[100dvh] md:h-screen" />
+          <div className="one-two w-full h-[75vh] md:h-screen" />
         </div>
       </section>
     </>

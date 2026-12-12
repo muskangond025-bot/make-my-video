@@ -1,21 +1,60 @@
 "use client";
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { gsap, ScrollTrigger, CustomEase } from '@/lib/gsap';
 import { CinemaFilmStrip3D } from '@/components/ui/CinemaFilmStrip3D';
 import { BrandButton } from '@/components/shared/BrandButton';
 
+const EXPERTISE_STEPS = [
+  {
+    step: "01",
+    shortLabel: "DISCOVER",
+    title: "DISCOVER & STRATEGIZE",
+    description:
+      "We analyze your brand ethos, audience psychology, and campaign goals to engineer a winning creative roadmap, treatments, and cinema-grade scripts.",
+    ctaLabel: "DISCOVER",
+    image:
+      "https://storage.googleapis.com/mkv_imagesbackend/service_images/1737958320_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(2)%20(1).png",
+  },
+  {
+    step: "02",
+    shortLabel: "PRODUCE",
+    title: "CREATE & PRODUCE",
+    description:
+      "Multi-city on-location filming equipped with RED/ARRI 4K cinema cameras, master lighting setups, elite directors, and seasoned crews across India.",
+    ctaLabel: "PRODUCE",
+    image:
+      "https://storage.googleapis.com/mkv_imagesbackend/service_images/1737960176_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(5).png",
+  },
+  {
+    step: "03",
+    shortLabel: "DELIVER",
+    title: "DELIVER & GROW",
+    description:
+      "Hollywood-grade color grading, immersive spatial audio, high-impact motion VFX, and format-optimized deliverables to maximize your ROI.",
+    ctaLabel: "DELIVER",
+    image:
+      "https://storage.googleapis.com/mkv_imagesbackend/service_images/1737958403_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(1)%20(1).png",
+  },
+];
+
 export const Expertise = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [mobileStep, setMobileStep] = useState(0);
+  const [mobileDirection, setMobileDirection] = useState(1);
 
-  // Unified Section Refs
+  // Unified Section Refs (Desktop Pinned Timeline)
   const pinWrapperRef = useRef<HTMLDivElement>(null);
   const title1Ref = useRef<HTMLHeadingElement>(null);
   const title2Ref = useRef<HTMLHeadingElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
-  const mobileHeaderRef = useRef<HTMLDivElement>(null);
-  const mobileCardsRef = useRef<HTMLDivElement>(null);
-  const mobileTitle1Ref = useRef<HTMLHeadingElement>(null);
-  const mobileTitle2Ref = useRef<HTMLHeadingElement>(null);
+
+  const goToMobileStep = (nextIdx: number) => {
+    const wrapped = (nextIdx + EXPERTISE_STEPS.length) % EXPERTISE_STEPS.length;
+    setMobileDirection(nextIdx >= mobileStep ? 1 : -1);
+    setMobileStep(wrapped);
+  };
 
   // 3D Card Hover Perspective Effect via GSAP (avoids CSS transition conflict)
   const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -200,80 +239,6 @@ export const Expertise = () => {
       masterTl.to({}, { duration: 1.1 });
     });
 
-    // Phone (< 768px): Exact same sequential pinned flow (Heading -> Description -> Card 1 -> Card 2 -> Card 3)
-    mm.add("(max-width: 767px)", () => {
-      const mobilePin = mobileHeaderRef.current;
-      const mTitle1 = mobileTitle1Ref.current;
-      const mTitle2 = mobileTitle2Ref.current;
-      const mChars1 = mTitle1?.querySelectorAll('.char-span');
-      const mChars2 = mTitle2?.querySelectorAll('.char-span');
-      const mobileCards = mobileCardsRef.current?.querySelectorAll('.expertise-card');
-
-      if (!mobilePin || !mTitle1 || !mTitle2 || !mChars1 || !mChars2 || !mobileCards || mobileCards.length === 0) return;
-
-      gsap.set(mChars1, { opacity: 0 });
-      gsap.set(mChars2, { opacity: 0 });
-      gsap.set(mTitle1, {
-        y: 100,
-        scale: 0.94,
-        opacity: 0,
-        visibility: 'visible',
-        transformOrigin: "center center",
-        willChange: "transform, opacity",
-      });
-      gsap.set(mTitle2, {
-        y: 100,
-        scale: 0.94,
-        opacity: 0,
-        visibility: 'visible',
-        transformOrigin: "center center",
-        willChange: "transform, opacity",
-      });
-
-      gsap.set(mobileCards, {
-        y: () => window.innerHeight * 0.85,
-        scale: 0.92,
-        opacity: 0,
-        transformOrigin: "center center",
-        willChange: "transform, opacity",
-      });
-
-      const mobileTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: mobilePin,
-          start: "top 75%",
-          end: "bottom bottom",
-          scrub: 2.1,
-        },
-      });
-
-      // Step 1: Heading 1 glides up into center, holds, glides out
-      mobileTl.to(mTitle1, { y: 0, scale: 1, opacity: 1, duration: 2.0, ease: "smoothSlideUp" });
-      mobileTl.to(mChars1, { opacity: 1, stagger: { amount: 1.2, from: "start" }, duration: 1.3, ease: "power2.out" }, "<");
-      mobileTl.to({}, { duration: 0.7 });
-      mobileTl.to(mTitle1, { y: -50, scale: 0.97, opacity: 0, duration: 1.1, ease: "smoothSlideUp" });
-
-      // Step 2: Description glides up into center, holds, glides out
-      mobileTl.to(mTitle2, { y: 0, scale: 1, opacity: 1, duration: 2.1, ease: "smoothSlideUp" }, "<0.45");
-      mobileTl.to(mChars2, { opacity: 1, stagger: { amount: 1.3, from: "start" }, duration: 1.4, ease: "power2.out" }, "<");
-      mobileTl.to({}, { duration: 0.8 });
-      mobileTl.to(mTitle2, { y: -50, scale: 0.97, opacity: 0, duration: 1.1, ease: "smoothSlideUp" });
-
-      // Step 3: Each card rises sequentially into center on phone cleanly
-      mobileCards.forEach((card, idx) => {
-        const isLast = idx === mobileCards.length - 1;
-        mobileTl.to(
-          card,
-          { y: 0, scale: 1, opacity: 1, duration: 2.2, ease: "smoothSlideUp" },
-          idx === 0 ? "<0.4" : "<0.45"
-        );
-        mobileTl.to({}, { duration: isLast ? 0.25 : 0.7 });
-        if (!isLast) {
-          mobileTl.to(card, { y: -60, scale: 0.94, opacity: 0, duration: 1.2, ease: "smoothSlideUp" });
-        }
-      });
-    });
-
     return () => mm.revert();
   }, []);
 
@@ -331,7 +296,7 @@ export const Expertise = () => {
                 <div className="expertise-border w-full !border-0 !border-none !rounded-none">
 
                   {/* BALANCED PIN WRAPPER (750vh: +15% gentler scroll travel for slow unified heading, description & card entry) */}
-                  <div ref={pinWrapperRef} className="pin-height w-full relative hidden md:block" style={{ height: "750vh" }}>
+                  <div ref={pinWrapperRef} className="pin-height w-full relative !hidden md:!block" style={{ height: "750vh" }}>
 
                     {/* STICKY STAGE (pinned at top: 0, 100vh) */}
                     <div className="w-full h-screen sticky top-0 overflow-hidden flex items-center justify-center relative">
@@ -451,95 +416,172 @@ export const Expertise = () => {
                     </div>
                   </div>
 
-                  {/* MOBILE SEQUENTIAL PINNED FLOW (< 768px): Same Heading -> Description -> Cards 1/2/3 Flow */}
-                  <div ref={mobileHeaderRef} className="w-full relative block md:hidden" style={{ height: "350vh" }}>
-                    <div className="w-full h-[100dvh] sticky top-0 overflow-hidden flex items-center justify-center relative">
-                      {/* Soft Ambient Spotlight Glow */}
-                      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
-                        <div className="w-[80vw] h-[80vw] max-w-[400px] bg-gradient-to-b from-[#7567EE]/12 via-[#8B7AF8]/8 to-transparent rounded-full blur-2xl pointer-events-none" />
+                  {/* MOBILE INTERACTIVE CARD DECK (< 768px): Purpose-built Touch Carousel & Kinetic Header */}
+                  <div className="w-full relative !block md:!hidden px-4 pt-6 pb-12 overflow-hidden">
+                    {/* Ambient Lavender Glow */}
+                    <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[78vw] h-[78vw] max-w-[340px] bg-gradient-to-b from-[#7567EE]/15 via-[#8B7AF8]/8 to-transparent rounded-full blur-3xl pointer-events-none" />
+
+                    {/* Kinetic Header Reveal */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 24 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.35 }}
+                      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                      className="relative z-10 text-center mb-6"
+                    >
+                      <h2
+                        className="font-humane text-[#7567EE] uppercase font-bold select-none drop-shadow-xs leading-[0.88] tracking-[0.03em]"
+                        style={{ fontSize: "clamp(48px, 14.5vw, 72px)" }}
+                      >
+                        HOW MAGIC HAPPENS..
+                      </h2>
+                      <p className="font-sans text-sm font-semibold uppercase tracking-wide text-[#141416]/85 max-w-[320px] mx-auto mt-2.5 leading-snug">
+                        FROM STRATEGIC VISION TO HIGH-IMPACT CINEMA
+                      </p>
+                    </motion.div>
+
+                    {/* 3-Step Interactive Pill Switcher */}
+                    <div className="relative z-10 flex items-center justify-center gap-1.5 max-w-[340px] mx-auto p-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#141416]/10 shadow-sm mb-5">
+                      {EXPERTISE_STEPS.map((item, idx) => {
+                        const isActive = mobileStep === idx;
+                        return (
+                          <button
+                            key={item.step}
+                            type="button"
+                            onClick={() => goToMobileStep(idx)}
+                            className="relative flex-1 py-2 px-2 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase transition-colors cursor-pointer"
+                          >
+                            {isActive && (
+                              <motion.span
+                                layoutId="mobileExpertisePill"
+                                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                                className="absolute inset-0 rounded-full bg-[#141416] shadow-sm"
+                              />
+                            )}
+                            <span
+                              className={`relative z-10 flex items-center justify-center gap-1.5 transition-colors duration-200 ${
+                                isActive ? "text-white" : "text-[#4A4658]"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                                  isActive ? "bg-[#D5FF3F]" : "bg-[#7567EE]/45"
+                                }`}
+                              />
+                              <span>{item.shortLabel}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Swipeable Layered Card Stage */}
+                    <div className="relative z-10 max-w-[350px] mx-auto">
+                      <div className="relative w-full h-[430px] sm:h-[460px]">
+                        {/* Crisp stacked card depth layer tucked neatly behind the card only */}
+                        <div
+                          className="absolute inset-x-4 -bottom-2 h-8 rounded-b-[26px] bg-[#141416]/12 border-x border-b border-[#141416]/10 pointer-events-none z-0"
+                          aria-hidden="true"
+                        />
+
+                        <AnimatePresence mode="wait" custom={mobileDirection}>
+                          {(() => {
+                            const active = EXPERTISE_STEPS[mobileStep];
+                            return (
+                              <motion.div
+                                key={active.step}
+                                custom={mobileDirection}
+                                initial={{ opacity: 0, x: mobileDirection * 50, scale: 0.96, rotate: mobileDirection * 1.5 }}
+                                animate={{ opacity: 1, x: 0, scale: 1, rotate: 0 }}
+                                exit={{ opacity: 0, x: -mobileDirection * 50, scale: 0.96, rotate: -mobileDirection * 1.5 }}
+                                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                                drag="x"
+                                dragConstraints={{ left: 0, right: 0 }}
+                                dragElastic={0.22}
+                                onDragEnd={(_, info) => {
+                                  if (info.offset.x < -45 || info.velocity.x < -300) {
+                                    goToMobileStep(mobileStep + 1);
+                                  } else if (info.offset.x > 45 || info.velocity.x > 300) {
+                                    goToMobileStep(mobileStep - 1);
+                                  }
+                                }}
+                                className="relative z-10 w-full h-full rounded-[28px] overflow-hidden border-[1.5px] border-[#7567EE]/45 shadow-[0_20px_44px_-14px_rgba(20,20,22,0.34)] bg-[#141416] flex flex-col justify-between p-5 touch-pan-y select-none cursor-grab active:cursor-grabbing"
+                              >
+                                {/* Full-bleed crystal clear card image */}
+                                <img
+                                  src={active.image}
+                                  alt={active.title}
+                                  loading="eager"
+                                  className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none"
+                                />
+
+                                {/* Editorial Dual Gradient Scrim for 100% Contrast */}
+                                <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-black/70 pointer-events-none" />
+
+                                {/* Top Content */}
+                                <div className="relative z-10 flex flex-col items-center text-center">
+                                  <div className="w-full flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-white/75 mb-3">
+                                    <span>STEP {active.step} / 03</span>
+                                    <span className="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[#D5FF3F]">
+                                      SWIPE ↔
+                                    </span>
+                                  </div>
+
+                                  <h3 className="text-xl font-heading font-bold uppercase tracking-wide text-white drop-shadow-md">
+                                    {active.title}
+                                  </h3>
+
+                                  <p className="text-xs leading-relaxed text-white/90 mt-2 max-w-[290px] drop-shadow">
+                                    {active.description}
+                                  </p>
+                                </div>
+
+                                {/* Bottom Action */}
+                                <div className="relative z-10 flex justify-center pt-3">
+                                  <BrandButton label={active.ctaLabel} href="/services" size="sm" />
+                                </div>
+                              </motion.div>
+                            );
+                          })()}
+                        </AnimatePresence>
                       </div>
 
-                      {/* LAYER 1: Mobile Text Headings (Heading 1 -> Description) */}
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 px-4">
-                        <div className="relative w-full flex items-center justify-center text-center">
-                          <h2
-                            ref={mobileTitle1Ref}
-                            className="font-humane text-[#7567EE] uppercase font-bold select-none drop-shadow-sm absolute text-center px-3"
-                            style={{ fontSize: "clamp(52px, 15vw, 80px)", lineHeight: 0.9, letterSpacing: "0.03em" }}
+                      {/* Bottom Step Controls */}
+                      <div className="mt-5 flex items-center justify-between px-2">
+                        <div className="flex items-center gap-2">
+                          {EXPERTISE_STEPS.map((item, idx) => (
+                            <button
+                              key={item.step}
+                              type="button"
+                              onClick={() => goToMobileStep(idx)}
+                              aria-label={`View step ${item.step}: ${item.title}`}
+                              className="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                              style={{
+                                width: mobileStep === idx ? "24px" : "8px",
+                                backgroundColor:
+                                  mobileStep === idx ? "#7567EE" : "rgba(20, 20, 22, 0.22)",
+                              }}
+                            />
+                          ))}
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => goToMobileStep(mobileStep - 1)}
+                            aria-label="Previous step"
+                            className="w-10 h-10 rounded-full bg-white border border-[#141416]/15 text-[#141416] flex items-center justify-center shadow-xs active:scale-95 transition-transform cursor-pointer"
                           >
-                            {splitWordsAndChars("HOW MAGIC HAPPENS..")}
-                          </h2>
-
-                          <h2
-                            ref={mobileTitle2Ref}
-                            className="font-sans text-center font-semibold text-[#141416] max-w-[340px] select-none uppercase px-4 absolute"
-                            style={{ fontSize: "clamp(19px, 5vw, 26px)", lineHeight: 1.32 }}
+                            <ArrowLeft className="w-4 h-4 text-[#141416]" strokeWidth={2.25} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => goToMobileStep(mobileStep + 1)}
+                            aria-label="Next step"
+                            className="w-10 h-10 rounded-full bg-[#141416] text-[#D5FF3F] flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer"
                           >
-                            {splitWordsAndChars("FROM STRATEGIC VISION TO HIGH-IMPACT CINEMA")}
-                          </h2>
-                        </div>
-                      </div>
-
-                      {/* LAYER 2: 3 Cards Rising One-by-One Centered */}
-                      <div ref={mobileCardsRef} className="relative w-full h-full flex items-center justify-center z-20 pointer-events-auto">
-                        {/* CARD 1: DISCOVER & STRATEGIZE */}
-                        <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
-                          <div className="media !h-[510px] !max-h-[72dvh]">
-                            <div className="expertise-front is--1">
-                              <div className="card-inner-top pt-2">
-                                <div className="text-size-large text-weight-medium is--title typo-h3">DISCOVER &amp; STRATEGIZE</div>
-                                <p className="text-size-tiny text-color-secondary text-align-center typo-small">
-                                  We analyze your brand ethos, audience psychology, and campaign goals to engineer a winning creative roadmap, treatments, and cinema-grade scripts.
-                                </p>
-                              </div>
-                              <div className="button-group is--card my-2 flex justify-center">
-                                <BrandButton label="DISCOVER" size="sm" />
-                              </div>
-                              <div className="expertise-image-wrapper !flex !justify-center !items-end w-full h-[55%] relative overflow-hidden mt-auto">
-                                <img src="https://storage.googleapis.com/mkv_imagesbackend/service_images/1737958320_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(2)%20(1).png" loading="eager" alt="Discover &amp; Strategize" className="h-full object-contain rounded-t-2xl" />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* CARD 2: CREATE & PRODUCE */}
-                        <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
-                          <div className="media !h-[510px] !max-h-[72dvh]">
-                            <div className="expertise-front is--2">
-                              <div className="card-inner-top pt-2">
-                                <div className="text-size-large text-weight-medium is--title typo-h3">CREATE &amp; PRODUCE</div>
-                                <p className="text-size-tiny text-color-secondary text-align-center typo-small">
-                                  Multi-city on-location filming equipped with RED/ARRI 4K cinema cameras, master lighting setups, elite directors, and seasoned crews across India.
-                                </p>
-                              </div>
-                              <div className="button-group is--card my-2 flex justify-center">
-                                <BrandButton label="PRODUCE" size="sm" />
-                              </div>
-                              <div className="expertise-image-wrapper !flex !justify-center !items-end w-full h-[55%] relative overflow-hidden mt-auto">
-                                <img src="https://storage.googleapis.com/mkv_imagesbackend/service_images/1737960176_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(5).png" loading="eager" alt="Create &amp; Produce" className="h-full object-contain rounded-t-2xl" />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* CARD 3: DELIVER & GROW */}
-                        <div className="expertise-card !absolute !w-[86vw] !max-w-[330px]">
-                          <div className="media !h-[510px] !max-h-[72dvh]">
-                            <div className="expertise-front is--3">
-                              <div className="card-inner-top pt-2">
-                                <div className="text-size-large text-weight-medium is--title typo-h3">DELIVER &amp; GROW</div>
-                                <p className="text-size-tiny text-color-secondary text-align-center typo-small">
-                                  Hollywood-grade color grading, immersive spatial audio, high-impact motion VFX, and format-optimized deliverables to maximize your ROI.
-                                </p>
-                              </div>
-                              <div className="button-group is--card my-2 flex justify-center">
-                                <BrandButton label="DELIVER" size="sm" />
-                              </div>
-                              <div className="expertise-image-wrapper !flex !justify-center !items-end w-full h-[55%] relative overflow-hidden mt-auto">
-                                <img src="https://storage.googleapis.com/mkv_imagesbackend/service_images/1737958403_Copy%20of%20MMV%20Website%20service%20page%20(1330%20x%201780%20px)%20(1)%20(1).png" loading="eager" alt="Deliver &amp; Grow" className="h-full object-contain rounded-t-2xl" />
-                              </div>
-                            </div>
-                          </div>
+                            <ArrowRight className="w-4 h-4 text-[#D5FF3F]" strokeWidth={2.5} />
+                          </button>
                         </div>
                       </div>
                     </div>

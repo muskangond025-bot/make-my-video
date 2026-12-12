@@ -80,11 +80,11 @@ export const ProjectsTestimonials: React.FC = () => {
       {/* Stacked Full-Width Testimonials with Smooth Scroll Reveal */}
       <div ref={containerRef} className="space-y-10">
         
-        {/* Testimonial 1: Dipttii Khanna (Full-Width Premium Light Card) */}
+          {/* Testimonial 1: Dipttii Khanna (Full-Width Premium Light Card) */}
         {dipttii && (
-          <div className="bg-white border border-[#141416]/10 rounded-[32px] sm:rounded-[40px] p-7 sm:p-11 md:p-14 shadow-[0_20px_50px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-center gap-8 md:gap-14">
+          <div className="bg-white border border-[#141416]/10 rounded-[26px] md:rounded-[40px] p-5 sm:p-11 md:p-14 shadow-[0_20px_50px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-14">
             {/* Avatar Column */}
-            <div className="w-32 h-32 sm:w-44 sm:h-44 rounded-full overflow-hidden shrink-0 border-4 border-[#F8F6F2] shadow-md relative">
+            <div className="w-24 h-24 sm:w-44 sm:h-44 rounded-full overflow-hidden shrink-0 border-4 border-[#F8F6F2] shadow-md relative">
               {dipttii.image ? (
                 <img
                   src={dipttii.image}
@@ -123,7 +123,7 @@ export const ProjectsTestimonials: React.FC = () => {
 
         {/* Testimonial 2: Rachit Mundra (Full-Width Premium Light Card with Video) */}
         {rachit && (
-          <div className="bg-white border border-[#141416]/10 rounded-[32px] sm:rounded-[40px] p-7 sm:p-11 md:p-14 shadow-[0_20px_50px_rgba(0,0,0,0.04)] flex flex-col lg:flex-row items-center gap-8 lg:gap-14">
+          <div className="bg-white border border-[#141416]/10 rounded-[26px] md:rounded-[40px] p-5 sm:p-11 md:p-14 shadow-[0_20px_50px_rgba(0,0,0,0.04)] flex flex-col lg:flex-row items-center gap-6 sm:gap-8 lg:gap-14">
             {/* Video Column */}
             <div className="w-full lg:w-7/12 relative aspect-video rounded-2xl sm:rounded-3xl overflow-hidden bg-black shadow-lg border border-[#141416]/10 group">
               {rachit.videoUrl && (
@@ -144,17 +144,17 @@ export const ProjectsTestimonials: React.FC = () => {
                   type="button"
                   onClick={togglePlay}
                   aria-label={isPlaying ? "Pause video" : "Play video"}
-                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#7567EE] backdrop-blur-md text-white flex items-center justify-center transition-colors cursor-pointer border border-white/20"
+                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#7567EE] backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer border border-white/20"
                 >
-                  {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+                  {isPlaying ? <Pause size={14} className="text-white" /> : <Play size={14} className="text-white" />}
                 </button>
                 <button
                   type="button"
                   onClick={toggleMute}
                   aria-label={isMuted ? "Unmute video" : "Mute video"}
-                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#7567EE] backdrop-blur-md text-white flex items-center justify-center transition-colors cursor-pointer border border-white/20"
+                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#7567EE] backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer border border-white/20"
                 >
-                  {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                  {isMuted ? <VolumeX size={14} className="text-white" /> : <Volume2 size={14} className="text-[#D5FF3F]" />}
                 </button>
               </div>
             </div>

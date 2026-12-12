@@ -133,7 +133,7 @@ export const AboutMissionVision: React.FC = () => {
             ref={card1Ref}
             onMouseMove={handleCardMouseMove}
             onMouseLeave={handleCardMouseLeave}
-            className="w-full h-full rounded-[30px] bg-white border border-[#141416]/10 p-6 sm:p-9 lg:p-10 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none"
+            className="w-full h-full rounded-[24px] sm:rounded-[30px] bg-white border border-[#141416]/10 p-5 sm:p-9 lg:p-10 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none max-md:active:scale-[0.985] max-md:transition-transform"
             style={{
               transformStyle: "preserve-3d",
             }}
@@ -161,7 +161,7 @@ export const AboutMissionVision: React.FC = () => {
             ref={card2Ref}
             onMouseMove={handleCardMouseMove}
             onMouseLeave={handleCardMouseLeave}
-            className="w-full h-full rounded-[30px] bg-white border border-[#141416]/10 p-6 sm:p-9 lg:p-10 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none"
+            className="w-full h-full rounded-[24px] sm:rounded-[30px] bg-white border border-[#141416]/10 p-5 sm:p-9 lg:p-10 shadow-lg hover:shadow-2xl hover:border-[#7567EE] flex flex-col justify-between text-left cursor-pointer select-none max-md:active:scale-[0.985] max-md:transition-transform"
             style={{
               transformStyle: "preserve-3d",
             }}

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Calendar, ChevronLeft, ChevronRight, LayoutGrid, List } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Calendar, ChevronLeft, ChevronRight, LayoutGrid, List } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { BlogPost } from "@/data/blogsData";
 import { BrandButton } from "@/components/shared/BrandButton";
@@ -15,11 +16,42 @@ interface BlogGridProps {
 export const BlogGrid: React.FC<BlogGridProps> = ({ posts, onSelectArticle }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState<"grid" | "ledger">("grid");
+  const [mobileIdx, setMobileIdx] = useState(0);
+  const mobileRailRef = useRef<HTMLDivElement>(null);
   const postsPerPage = 6;
 
   const totalPages = Math.ceil(posts.length / postsPerPage) || 1;
   const startIndex = (currentPage - 1) * postsPerPage;
   const currentPosts = posts.slice(startIndex, startIndex + postsPerPage);
+
+  const scrollMobileTo = (idx: number) => {
+    const rail = mobileRailRef.current;
+    if (!rail || posts.length === 0) return;
+    const clamped = Math.max(0, Math.min(posts.length - 1, idx));
+    const targetCard = rail.children[clamped] as HTMLElement | undefined;
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      setMobileIdx(clamped);
+    }
+  };
+
+  const handleMobileScroll = () => {
+    const rail = mobileRailRef.current;
+    if (!rail) return;
+    const center = rail.scrollLeft + rail.clientWidth / 2;
+    let closest = 0;
+    let minDist = Infinity;
+    Array.from(rail.children).forEach((child, idx) => {
+      const el = child as HTMLElement;
+      const elCenter = el.offsetLeft + el.clientWidth / 2;
+      const dist = Math.abs(elCenter - center);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = idx;
+      }
+    });
+    if (closest !== mobileIdx) setMobileIdx(closest);
+  };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -68,7 +100,7 @@ export const BlogGrid: React.FC<BlogGridProps> = ({ posts, onSelectArticle }) =>
   return (
     <section
       id="publications-archive"
-      className="relative w-full py-20 md:py-28 px-4 sm:px-6 lg:px-12 bg-[#EAE3DB] text-[#141416] border-b border-[#141416]/10 select-none overflow-hidden"
+      className="relative w-full py-14 md:py-28 px-4 sm:px-6 lg:px-12 bg-[#EAE3DB] text-[#141416] border-b border-[#141416]/10 select-none overflow-hidden"
     >
       <div className="max-w-7xl mx-auto relative z-10">
         {/* ========================================================================= */}
@@ -128,70 +160,176 @@ export const BlogGrid: React.FC<BlogGridProps> = ({ posts, onSelectArticle }) =>
             </p>
           </div>
         ) : viewMode === "grid" ? (
-          /* ======================================================================= */
-          /* VIEW MODE A: ARCHITECTURAL BENTO GRID (CLEAN WITHOUT UNWANTED PILLS)   */
-          /* ======================================================================= */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-            {currentPosts.map((post) => (
-              <div
-                key={post.id}
-                onMouseMove={handleCardMouseMove}
-                onMouseLeave={handleCardMouseLeave}
-                onClick={() => handleCardClick(post)}
-                className="group relative rounded-[30px] bg-white border border-[#141416]/10 p-6 sm:p-7 shadow-[0_10px_30px_rgba(20,20,22,0.06)] hover:shadow-[0_20px_50px_rgba(20,20,22,0.16)] hover:border-[#7567EE] transition-all duration-300 flex flex-col justify-between cursor-pointer select-none"
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                {/* Card Corner Reticles on Hover */}
-                <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-[#7567EE] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-[#7567EE] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+          <>
+            {/* ===================================================================== */}
+            {/* MOBILE HORIZONTAL SWIPE CAROUSEL (< 768px only)                       */}
+            {/* ===================================================================== */}
+            <div className="md:!hidden w-full">
+              <div className="flex items-center justify-between mb-3 px-0.5">
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#4A4658] font-semibold">
+                  {String(mobileIdx + 1).padStart(2, "0")} / {String(posts.length).padStart(2, "0")} &bull; SWIPE ARTICLES
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#7567EE] font-bold">
+                  {posts[mobileIdx]?.category || "Archive"}
+                </span>
+              </div>
 
-                <div>
-                  {/* Thumbnail Image - Clean without floating pills or top flex items */}
-                  <div className="relative w-full aspect-[16/10] rounded-[22px] overflow-hidden bg-black/5 mb-5 border border-[#141416]/10">
-                    <Image
-                      src={post.image}
-                      alt={post.title}
-                      fill
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              <div
+                ref={mobileRailRef}
+                onScroll={handleMobileScroll}
+                className="flex items-stretch gap-3.5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {posts.map((post, idx) => (
+                  <motion.div
+                    key={post.id}
+                    initial={{ opacity: 0, x: 24 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.42, delay: Math.min(idx, 3) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                    onClick={() => handleCardClick(post)}
+                    className="relative w-[84vw] max-w-[340px] shrink-0 snap-center rounded-[24px] bg-white border border-[#141416]/10 p-4 shadow-[0_12px_32px_rgba(20,20,22,0.07)] flex flex-col justify-between cursor-pointer select-none"
+                  >
+                    <div>
+                      <div className="relative w-full aspect-[16/10] rounded-[16px] overflow-hidden bg-black/5 mb-3.5 border border-[#141416]/10">
+                        <Image
+                          src={post.image}
+                          alt={post.title}
+                          fill
+                          className="object-cover"
+                          sizes="85vw"
+                        />
+                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono text-[#D5FF3F]">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-[11px] font-mono text-[#4A4658] mb-2">
+                        <Calendar className="w-3.5 h-3.5 text-[#7567EE]" />
+                        <span>{post.date}</span>
+                      </div>
+
+                      <h3 className="text-base font-heading font-black uppercase text-[#141416] tracking-tight leading-snug line-clamp-2 mb-2">
+                        {post.title}
+                      </h3>
+
+                      <p className="text-xs text-[#33303E] font-normal leading-relaxed line-clamp-3 mb-4">
+                        {post.excerpt}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#141416]/10 flex items-center justify-between">
+                      <BrandButton
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCardClick(post);
+                        }}
+                        label="READ STORY"
+                      />
+                      <span className="text-[10px] font-mono text-[#4A4658] uppercase">
+                        {post.readTime || "4 min read"}
+                      </span>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              {posts.length > 1 && (
+                <div className="mt-3 flex items-center justify-between gap-4 px-0.5">
+                  <div className="flex-1 h-1.5 rounded-full bg-[#141416]/10 overflow-hidden">
+                    <motion.div
+                      className="h-full rounded-full bg-[#7567EE]"
+                      animate={{ width: `${((mobileIdx + 1) / posts.length) * 100}%` }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                     />
                   </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => scrollMobileTo(mobileIdx - 1)}
+                      aria-label="Previous article"
+                      className="w-9 h-9 rounded-full bg-white border border-[#141416]/15 flex items-center justify-center shadow-xs active:scale-95 transition-transform cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4 text-[#141416]" strokeWidth={2.25} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollMobileTo(mobileIdx + 1)}
+                      aria-label="Next article"
+                      className="w-9 h-9 rounded-full bg-[#141416] flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer"
+                    >
+                      <ArrowRight className="w-4 h-4 text-[#D5FF3F]" strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
-                  {/* Publication Date */}
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#4A4658] mb-2.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#7567EE]" />
-                    <span>{post.date}</span>
+            {/* ===================================================================== */}
+            {/* DESKTOP & TABLET BENTO GRID (>= 768px - UNCHANGED)                    */}
+            {/* ===================================================================== */}
+            <div className="!hidden md:!grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+              {currentPosts.map((post) => (
+                <div
+                  key={post.id}
+                  onMouseMove={handleCardMouseMove}
+                  onMouseLeave={handleCardMouseLeave}
+                  onClick={() => handleCardClick(post)}
+                  className="group relative rounded-[30px] bg-white border border-[#141416]/10 p-6 sm:p-7 shadow-[0_10px_30px_rgba(20,20,22,0.06)] hover:shadow-[0_20px_50px_rgba(20,20,22,0.16)] hover:border-[#7567EE] transition-all duration-300 flex flex-col justify-between cursor-pointer select-none"
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  {/* Card Corner Reticles on Hover */}
+                  <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-[#7567EE] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                  <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-[#7567EE] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+
+                  <div>
+                    {/* Thumbnail Image - Clean without floating pills or top flex items */}
+                    <div className="relative w-full aspect-[16/10] rounded-[22px] overflow-hidden bg-black/5 mb-5 border border-[#141416]/10">
+                      <Image
+                        src={post.image}
+                        alt={post.title}
+                        fill
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      />
+                    </div>
+
+                    {/* Publication Date */}
+                    <div className="flex items-center gap-2 text-xs font-mono text-[#4A4658] mb-2.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#7567EE]" />
+                      <span>{post.date}</span>
+                    </div>
+
+                    {/* Headline */}
+                    <h3 className="typo-h3 font-heading font-black uppercase text-[#141416] tracking-tight leading-snug group-hover:text-[#7567EE] transition-colors line-clamp-2 mb-3">
+                      {post.title}
+                    </h3>
+
+                    {/* Excerpt */}
+                    <p className="typo-body text-[#33303E] font-normal leading-relaxed line-clamp-3 mb-6">
+                      {post.excerpt}
+                    </p>
                   </div>
 
-                  {/* Headline */}
-                  <h3 className="typo-h3 font-heading font-black uppercase text-[#141416] tracking-tight leading-snug group-hover:text-[#7567EE] transition-colors line-clamp-2 mb-3">
-                    {post.title}
-                  </h3>
+                  {/* Bottom Action Row matching BrandButton */}
+                  <div className="pt-4 border-t border-[#141416]/10 flex items-center justify-between">
+                    <BrandButton
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCardClick(post);
+                      }}
+                      label="READ STORY"
+                    />
 
-                  {/* Excerpt */}
-                  <p className="typo-body text-[#33303E] font-normal leading-relaxed line-clamp-3 mb-6">
-                    {post.excerpt}
-                  </p>
+                    <span className="text-[11px] font-mono text-[#4A4658] uppercase">
+                      Make My Vid
+                    </span>
+                  </div>
                 </div>
-
-                {/* Bottom Action Row matching BrandButton */}
-                <div className="pt-4 border-t border-[#141416]/10 flex items-center justify-between">
-                  <BrandButton
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCardClick(post);
-                    }}
-                    label="READ STORY"
-                  />
-
-                  <span className="text-[11px] font-mono text-[#4A4658] uppercase">
-                    Make My Vid
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </>
         ) : (
           /* ======================================================================= */
           /* VIEW MODE B: EDITORIAL LEDGER (CLEAN DIRECTORY ROWS)                   */
@@ -247,7 +385,7 @@ export const BlogGrid: React.FC<BlogGridProps> = ({ posts, onSelectArticle }) =>
         {/* PAGINATION CONTROLS: NUMBERS VISIBLE IN BLACK COLOR                       */}
         {/* ========================================================================= */}
         {totalPages > 1 && (
-          <div className="mt-16 pt-8 border-t border-[#141416]/10 flex items-center justify-center gap-2.5">
+          <div className={`${viewMode === "grid" ? "!hidden md:!flex" : "flex"} mt-10 md:mt-16 pt-8 border-t border-[#141416]/10 items-center justify-center gap-2.5`}>
             <button
               onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}

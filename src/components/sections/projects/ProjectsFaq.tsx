@@ -63,7 +63,20 @@ export const ProjectsFaq: React.FC = () => {
     });
   }, [openIndex]);
 
-  // Pupil Cursor Tracking
+  // Pupil Cursor Tracking (Desktop) + Active Question Gaze (Mobile)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768 && pupilRef.current) {
+      const targetY = openIndex !== null ? Math.min(18, 4 + openIndex * 3) : 10;
+      const targetX = openIndex !== null && openIndex % 2 === 0 ? -6 : 6;
+      gsap.to(pupilRef.current, {
+        x: targetX,
+        y: targetY,
+        duration: 0.45,
+        ease: "power2.out",
+      });
+    }
+  }, [openIndex]);
+
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!leftPanelRef.current || !pupilRef.current) return;
@@ -100,32 +113,32 @@ export const ProjectsFaq: React.FC = () => {
         {/* Exact Home Page FAQ Inner Box Layout */}
         <div className="faq-inner rounded-3xl bg-[#141416] text-[#EAE3DB] border border-[#7567EE]/30 shadow-2xl overflow-hidden flex flex-col lg:flex-row items-stretch">
           
-          {/* Left Side: Interactive Eye Graphic with Cursor Tracking */}
+          {/* Left Side: Interactive Eye Graphic with Cursor Tracking (Matches Home FAQ on Mobile) */}
           <div
             ref={leftPanelRef}
-            className="faq-left relative overflow-hidden flex-shrink-0 lg:w-[320px] xl:w-[360px] bg-[#19191E] border-b lg:border-b-0 lg:border-r border-[#7567EE]/20 flex items-center justify-center p-4 sm:p-6 self-stretch"
+            className="faq-left max-md:!flex max-md:!aspect-auto max-md:!h-auto relative overflow-hidden flex-shrink-0 lg:w-[320px] xl:w-[360px] bg-[#19191E] border-b lg:border-b-0 lg:border-r border-[#7567EE]/20 flex items-center justify-center max-md:py-6 max-md:px-4 p-4 sm:p-6 self-stretch"
           >
             {/* Eye Graphic Frames */}
-            <div className="image-container is--faq relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-[260px] lg:h-[260px] flex items-center justify-center">
+            <div className="image-container is--faq relative max-md:!w-[165px] max-md:!h-[244px] w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-[260px] lg:h-[260px] flex items-center justify-center">
               <img
                 src="/image-frame-main.svg"
                 loading="lazy"
                 alt="Eye Graphic Frame"
-                className="vector-image opacity-70 w-full h-full object-contain"
+                className="vector-image opacity-70 max-md:opacity-90 w-full h-full object-contain max-md:!object-contain"
               />
-              <div className="eye-wrapper absolute inset-0 flex items-center justify-center">
+              <div className="eye-wrapper absolute inset-0 max-md:!inset-0 max-md:!bottom-auto max-md:!h-full max-md:pb-8 flex items-center justify-center">
                 <img
                   src="https://cdn.prod.website-files.com/67b873ab284925c72f7f5176/67c88077e9c777f1eed3224f_eye-new.svg"
                   loading="lazy"
                   alt="Eye Frame Shape"
-                  className="eye-vector w-36 h-36 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain"
+                  className="eye-vector max-md:!w-32 max-md:!h-32 w-36 h-36 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain"
                 />
                 <img
                   ref={pupilRef}
                   src="https://cdn.prod.website-files.com/67b873ab284925c72f7f5176/67c88077c922577248f41258_pupil.svg"
                   loading="lazy"
                   alt="Pupil Follower"
-                  className="pupil-vector w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain absolute"
+                  className="pupil-vector max-md:!w-9 max-md:!h-9 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain absolute"
                 />
               </div>
             </div>
@@ -163,6 +176,24 @@ export const ProjectsFaq: React.FC = () => {
               </div>
             </div>
             <div className="w-2 h-2 rounded-full bg-[#7567EE] shadow-sm mb-1 flex-shrink-0" />
+          </div>
+
+          {/* Center Spine Element - Mobile Horizontal (< lg) */}
+          <div className="line-block !flex lg:!hidden !flex-row !h-auto !min-h-0 items-center justify-between px-5 py-3 !bg-white border-b border-zinc-200/40 w-full z-10 flex-shrink-0">
+            <div className="square-block is--faq !bg-[#7567EE] !text-white rounded-lg p-1.5 shadow-sm !flex items-center justify-center w-7 h-7 flex-shrink-0">
+              <div className="icon-embed-small w-embed">
+                <svg width="15" height="15" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M33.7734 22.3427L41.9995 20.9997L33.7734 19.6573C27.9031 18.6985 23.3015 14.0964 22.3427 8.22612L20.9997 0L19.6567 8.22612C18.6985 14.0964 14.0964 18.6985 8.22612 19.6573L0 20.9997L8.22612 22.3427C14.0964 23.301 18.6985 27.9031 19.6567 33.7739L20.9997 42L22.3427 33.7739C23.3015 27.9031 27.9031 23.301 33.7734 22.3427Z" fill="currentColor" />
+                </svg>
+              </div>
+            </div>
+            <div className="vertical-line !bg-transparent flex-1 flex items-center justify-center mx-3 relative h-4 overflow-hidden">
+              <div className="absolute inset-x-0 h-[1px] bg-zinc-300" />
+              <div className="text-[9px] font-mono font-bold tracking-[0.22em] uppercase text-zinc-500 bg-white px-2 relative z-10 select-none whitespace-nowrap">
+                PROJECT SPECIFIC FAQS
+              </div>
+            </div>
+            <div className="w-2 h-2 rounded-full bg-[#7567EE] shadow-sm flex-shrink-0" />
           </div>
 
           {/* Right Side: Accordion Questions list */}

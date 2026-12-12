@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Volume2, VolumeX, X } from "lucide-react";
+import { Volume2, VolumeX, X, Play } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 
 interface BtsClip {
@@ -366,46 +366,74 @@ export const AboutBtsSlider: React.FC = () => {
             })}
           </div>
 
-          {/* Stage Container: Mobile Swipeable Carousel Reel (Phone view: clean horizontal swipe with full card access) */}
-          <div className="flex sm:hidden overflow-x-auto snap-x snap-mandatory scrollbar-none gap-4 px-1 py-4 relative z-10 w-full">
-            {BTS_CLIPS.map((clip) => {
-              const isMuted = mutedStates[clip.id] ?? true;
-              return (
-                <div
-                  key={clip.id}
-                  onClick={() => setActiveModalClip(clip)}
-                  className="relative flex-shrink-0 w-[240px] aspect-[16/11] snap-center select-none cursor-pointer"
-                >
-                  <div className="relative w-full h-full rounded-[20px] p-2 bg-[#0F0F13] border border-white/20 shadow-xl flex flex-col justify-between overflow-hidden">
-                    <div className="relative w-full h-full rounded-[14px] overflow-hidden bg-black shadow-inner">
-                      <video
-                        src={clip.videoUrl}
-                        autoPlay
-                        loop
-                        muted={isMuted}
-                        playsInline
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
-                      <div className="absolute top-2.5 right-2.5 z-20">
-                        <button
-                          onClick={(e) => toggleSound(clip.id, e)}
-                          className="p-1.5 rounded-full bg-black/60 backdrop-blur-md text-white/90 hover:text-white hover:bg-[#7567EE] transition-colors shadow-sm cursor-pointer"
-                          title={isMuted ? "Unmute" : "Mute"}
-                        >
-                          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                      <div className="absolute bottom-2.5 left-3.5 right-3.5 z-20 pointer-events-none">
-                        <h3 className="text-xs font-semibold text-white tracking-tight drop-shadow-md">
-                          {clip.title}
-                        </h3>
+          {/* Stage Container: Mobile Swipeable Carousel Reel (< 640px only) */}
+          <div className="sm:!hidden relative z-10 w-full pt-2 pb-1">
+            <div className="flex items-center justify-between px-1 mb-2.5">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-white/65">
+                SWIPE BTS REELS ({BTS_CLIPS.length})
+              </span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#D5FF3F]">
+                TAP TO EXPAND ↗
+              </span>
+            </div>
+
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {BTS_CLIPS.map((clip, idx) => {
+                const isMuted = mutedStates[clip.id] ?? true;
+                return (
+                  <div
+                    key={clip.id}
+                    onClick={() => setActiveModalClip(clip)}
+                    className="relative flex-shrink-0 w-[78vw] max-w-[300px] aspect-[16/11] snap-center select-none cursor-pointer active:scale-[0.98] transition-transform"
+                  >
+                    <div className="relative w-full h-full rounded-[22px] p-2 bg-[#0F0F13] border border-[#7567EE]/35 shadow-2xl flex flex-col justify-between overflow-hidden">
+                      <div className="relative w-full h-full rounded-[15px] overflow-hidden bg-black shadow-inner">
+                        <video
+                          src={clip.videoUrl}
+                          autoPlay
+                          loop
+                          muted={isMuted}
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
+
+                        {/* Clip Index Badge */}
+                        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[10px] font-mono text-[#D5FF3F]">
+                          0{idx + 1}
+                        </span>
+
+                        {/* Sound Toggle Button */}
+                        <div className="absolute top-2.5 right-2.5 z-20">
+                          <button
+                            type="button"
+                            onClick={(e) => toggleSound(clip.id, e)}
+                            className="p-1.5 rounded-full bg-black/65 backdrop-blur-md hover:bg-[#7567EE] transition-colors shadow-sm cursor-pointer"
+                            title={isMuted ? "Unmute" : "Mute"}
+                          >
+                            {isMuted ? (
+                              <VolumeX className="w-3.5 h-3.5 text-white" />
+                            ) : (
+                              <Volume2 className="w-3.5 h-3.5 text-[#D5FF3F]" />
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Bottom Title & Play Pill */}
+                        <div className="absolute bottom-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                          <h3 className="text-xs font-semibold text-white tracking-tight drop-shadow-md truncate">
+                            {clip.title}
+                          </h3>
+                          <span className="w-6 h-6 rounded-full bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center flex-shrink-0">
+                            <Play className="w-2.5 h-2.5 text-[#D5FF3F] fill-[#D5FF3F]" />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

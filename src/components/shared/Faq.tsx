@@ -62,7 +62,20 @@ export const Faq = () => {
     });
   }, [openIndex]);
 
-  // Pupil Cursor Tracking
+  // Pupil Cursor Tracking (Desktop) + Active Question Gaze (Mobile)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768 && pupilRef.current) {
+      const targetY = openIndex !== null ? Math.min(18, 4 + openIndex * 3.5) : 10;
+      const targetX = openIndex !== null && openIndex % 2 === 0 ? -6 : 6;
+      gsap.to(pupilRef.current, {
+        x: targetX,
+        y: targetY,
+        duration: 0.45,
+        ease: "power2.out",
+      });
+    }
+  }, [openIndex]);
+
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!leftPanelRef.current || !pupilRef.current) return;
@@ -97,30 +110,30 @@ export const Faq = () => {
       <div id="faq" className="section-faq w-full relative max-w-[1400px] mx-auto px-4 sm:px-8">
         <div className="faq-inner rounded-3xl bg-[#141416] text-[#EAE3DB] border border-[#7567EE]/30 shadow-2xl overflow-hidden flex flex-col lg:flex-row items-stretch">
 
-          {/* Left Side: Interactive Eye Graphic - Full Tall Capsule Visible on Phone & Desktop */}
-          <div ref={leftPanelRef} className="faq-left !flex !aspect-auto !h-auto relative overflow-hidden flex-shrink-0 lg:w-[320px] xl:w-[360px] !bg-[#19191E] border-b lg:border-b-0 lg:border-r border-[#7567EE]/20 items-center justify-center py-8 px-6 lg:p-6 self-stretch">
+          {/* Left Side: Interactive Eye Graphic - Compact Pill on Mobile, Full Tall Capsule on Desktop */}
+          <div ref={leftPanelRef} className="faq-left !flex !aspect-auto !h-auto relative overflow-hidden flex-shrink-0 lg:w-[320px] xl:w-[360px] !bg-[#19191E] border-b lg:border-b-0 lg:border-r border-[#7567EE]/20 items-center justify-center py-6 px-4 sm:py-8 sm:px-6 lg:p-6 self-stretch">
 
             {/* Eye graphic frames - Preserves full 634x937 tall pill capsule without clipping */}
-            <div className="image-container is--faq relative !w-[200px] !h-[296px] sm:!w-[230px] sm:!h-[340px] lg:!w-[250px] lg:!h-[370px] flex items-center justify-center">
+            <div className="image-container is--faq relative !w-[165px] !h-[244px] sm:!w-[230px] sm:!h-[340px] lg:!w-[250px] lg:!h-[370px] flex items-center justify-center">
               <img
                 src="/image-frame-main.svg"
                 loading="lazy"
                 alt="Eye Graphic Frame"
                 className="vector-image opacity-90 w-full h-full !object-contain"
               />
-              <div className="eye-wrapper !absolute !inset-0 !bottom-auto !h-full flex items-center justify-center pb-10 sm:pb-12">
+              <div className="eye-wrapper !absolute !inset-0 !bottom-auto !h-full flex items-center justify-center pb-8 sm:pb-12">
                 <img
                   src="https://cdn.prod.website-files.com/67b873ab284925c72f7f5176/67c88077e9c777f1eed3224f_eye-new.svg"
                   loading="lazy"
                   alt="Eye Frame Shape"
-                  className="eye-vector !w-36 !h-36 sm:!w-44 sm:!h-44 lg:!w-48 lg:!h-48 object-contain"
+                  className="eye-vector !w-32 !h-32 sm:!w-44 sm:!h-44 lg:!w-48 lg:!h-48 object-contain"
                 />
                 <img
                   ref={pupilRef}
                   src="https://cdn.prod.website-files.com/67b873ab284925c72f7f5176/67c88077c922577248f41258_pupil.svg"
                   loading="lazy"
                   alt="Pupil Follower"
-                  className="pupil-vector !w-10 !h-10 sm:!w-12 sm:!h-12 lg:!w-14 lg:!h-14 object-contain absolute"
+                  className="pupil-vector !w-9 !h-9 sm:!w-12 sm:!h-12 lg:!w-14 lg:!h-14 object-contain absolute"
                 />
               </div>
             </div>
@@ -237,7 +250,7 @@ export const Faq = () => {
                       ref={el => { dropdownRefs.current[index] = el; }}
                       className="dropdown-bottom overflow-hidden h-0 opacity-0"
                     >
-                      <div className="pb-4 pt-1 pr-8">
+                      <div className="pb-4 pt-1 pr-2 sm:pr-8">
                         <p className="text-xs sm:text-sm text-[#EAE3DB]/80 font-sans leading-relaxed">
                           {faq.answer}
                         </p>

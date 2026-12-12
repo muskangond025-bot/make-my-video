@@ -50,12 +50,12 @@ export const SupportInquiryForm: React.FC = () => {
   return (
     <section className="relative py-8 sm:py-12 px-4 sm:px-8 max-w-[1360px] mx-auto w-full select-none">
       {/* Outer Rounded Stage Container in Light Color Aesthetic */}
-      <div className="relative rounded-[36px] sm:rounded-[48px] bg-white border border-[#141416]/10 text-[#141416] p-6 sm:p-10 lg:p-14 overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.06)]">
+      <div className="relative rounded-[26px] sm:rounded-[48px] bg-white border border-[#141416]/10 text-[#141416] p-4 sm:p-10 lg:p-14 overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.06)]">
         
         {/* ========================================================================= */}
         {/* MAIN TWO-COLUMN SPLIT: LEFT (TITLE + CALENDAR), RIGHT (FORM)              */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           
           {/* ----------------------------------------------------------------------- */}
           {/* LEFT COLUMN: CONTACT HEADER & INTERACTIVE CALENDAR WIDGET (5 COLS)     */}
@@ -63,9 +63,16 @@ export const SupportInquiryForm: React.FC = () => {
           <div className="lg:col-span-5 flex flex-col justify-between h-full">
             <div>
               {/* Refined Slim CONTACT Header with Geometric Star (Organized & Sleek) */}
+              <style>{`
+                @media (max-width: 767px) {
+                  .support-contact-heading {
+                    font-size: clamp(62px, 16vw, 88px) !important;
+                  }
+                }
+              `}</style>
               <div className="flex items-center gap-4 sm:gap-6 mb-3">
                 <h2
-                  className="uppercase text-[#141416] select-none typo-h2"
+                  className="support-contact-heading uppercase text-[#141416] select-none typo-h2"
                   style={{
                     fontFamily: "'Humane', sans-serif",
                     fontWeight: 500,
@@ -92,7 +99,7 @@ export const SupportInquiryForm: React.FC = () => {
             </div>
 
             {/* Interactive Embedded Calendar Widget (All Days Fully Visible & Interactive) */}
-            <div className="w-full rounded-[24px] bg-[#F8F6F2] border border-[#141416]/10 p-5 sm:p-6 shadow-sm">
+            <div className="w-full rounded-[20px] sm:rounded-[24px] bg-[#F8F6F2] border border-[#141416]/10 p-4 sm:p-6 shadow-sm">
               {/* Calendar Header with Month & Year */}
               <div className="flex items-center justify-between pb-4 border-b border-[#141416]/10 mb-4">
                 <span className="text-base font-sans font-bold text-[#141416] tracking-wide">

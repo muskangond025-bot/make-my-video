@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export interface TeamMember {
   id: string;
@@ -113,6 +115,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
 
 export const AboutTeam: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const mobileChipRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Exact 3-Second Automatic Cycle Synchronizing Left Member & Right Name Ticker
   useEffect(() => {
@@ -122,6 +125,15 @@ export const AboutTeam: React.FC = () => {
 
     return () => clearInterval(timer);
   }, []);
+
+  const selectMobileMember = (nextIdx: number) => {
+    const wrapped = (nextIdx + TEAM_MEMBERS.length) % TEAM_MEMBERS.length;
+    setActiveIndex(wrapped);
+    const chip = mobileChipRefs.current[wrapped];
+    if (chip) {
+      chip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  };
 
   const activeMember = TEAM_MEMBERS[activeIndex];
 
@@ -152,9 +164,123 @@ export const AboutTeam: React.FC = () => {
         </div>
 
         {/* ========================================================================= */}
-        {/* DUMEARTS DUAL-PANEL LAYOUT (LIGHT PALETTE, FREE SPACE TICKER)             */}
+        {/* MOBILE SYNCED MEMBER CARD & PILL RAIL (< 768px only)                      */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="md:!hidden flex flex-col gap-4 max-w-[380px] mx-auto">
+          {/* Portrait + Overlaid Name & Role */}
+          <div className="rounded-[28px] bg-white border border-[#141416]/10 p-3.5 shadow-xl">
+            <div className="relative w-full aspect-[4/4.3] rounded-[22px] overflow-hidden bg-[#141416] border border-[#141416]/10">
+              {TEAM_MEMBERS.map((member, idx) => (
+                <div
+                  key={member.id}
+                  className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
+                    idx === activeIndex
+                      ? "opacity-100 z-10"
+                      : "opacity-0 z-0 pointer-events-none"
+                  }`}
+                >
+                  <Image
+                    src={member.image}
+                    alt={member.name}
+                    fill
+                    className="object-cover object-top"
+                    sizes="360px"
+                    priority={idx < 4}
+                  />
+                </div>
+              ))}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent z-20 pointer-events-none" />
+
+              {/* Viewfinder Corner Reticles */}
+              <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#7567EE] z-20 pointer-events-none" />
+              <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#7567EE] z-20 pointer-events-none" />
+
+              {/* Member Name & Role Overlay */}
+              <div className="absolute bottom-3.5 left-4 right-4 z-30 flex items-end justify-between gap-3">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeMember.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="min-w-0"
+                  >
+                    <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#D5FF3F] font-semibold truncate">
+                      {activeMember.role}
+                    </div>
+                    <div
+                      className="font-humane text-5xl uppercase leading-[0.86] text-white mt-0.5 truncate"
+                      style={{ fontFamily: "'Humane', sans-serif", letterSpacing: "0.03em" }}
+                    >
+                      {activeMember.name}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => selectMobileMember(activeIndex - 1)}
+                    aria-label="Previous team member"
+                    className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 text-white" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectMobileMember(activeIndex + 1)}
+                    aria-label="Next team member"
+                    className="w-8 h-8 rounded-full bg-[#D5FF3F] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5 text-[#141416]" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Horizontal Scrollable Member Selector Chips */}
+          <div className="w-full overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex items-center gap-1.5 w-max px-1">
+              {TEAM_MEMBERS.map((member, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={member.id}
+                    ref={(el) => {
+                      mobileChipRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    onClick={() => selectMobileMember(idx)}
+                    className="relative px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border border-[#141416]/12 bg-white/75 cursor-pointer"
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="aboutTeamMobilePill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-[#141416]"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 flex items-center gap-1.5 transition-colors duration-200 ${
+                        isActive ? "text-white" : "text-[#4A4658]"
+                      }`}
+                    >
+                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#D5FF3F]" />}
+                      {member.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================================= */}
+        {/* DUMEARTS DUAL-PANEL LAYOUT (>= 768px Desktop/Tablet - UNCHANGED)          */}
+        {/* ========================================================================= */}
+        <div className="!hidden md:!grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* ----------------------------------------------------------------------- */}
           {/* LEFT PANEL: Member Photo (Top) & Post/Role Below                        */}
           {/* ----------------------------------------------------------------------- */}

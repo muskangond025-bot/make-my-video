@@ -38,7 +38,7 @@ export const SupportLocationMap: React.FC = () => {
         {/* ========================================================================= */}
         {/* TOP GOOGLE MAPS REPLICA BAR (Search & Location Switcher)                   */}
         {/* ========================================================================= */}
-        <div className="px-6 py-4 bg-white border-b-2 border-[#141416]/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 py-4 bg-white border-b-2 border-[#141416]/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Google Maps Search Box (Without pulse dot) */}
           <div className="flex items-center gap-3 bg-[#F8F6F2] px-5 py-3 rounded-2xl border border-[#141416]/15 max-w-md w-full">
             <Search size={18} className="text-[#141416] shrink-0" />
@@ -76,7 +76,7 @@ export const SupportLocationMap: React.FC = () => {
         {/* ========================================================================= */}
         {/* PLACE DETAILS & ACTION BAR (Never Clipped, Always 100% Visible)           */}
         {/* ========================================================================= */}
-        <div className="px-6 py-5 bg-[#F8F6F2] border-b-2 border-[#141416]/10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="px-4 sm:px-6 py-5 bg-[#F8F6F2] border-b-2 border-[#141416]/10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <div className="w-12 h-12 rounded-2xl bg-white border border-[#141416]/15 text-[#7567EE] flex items-center justify-center shrink-0 shadow-xs">
               <MapPin size={24} />
@@ -140,7 +140,7 @@ export const SupportLocationMap: React.FC = () => {
         {/* ========================================================================= */}
         {/* CLEAN EMBEDDED GOOGLE MAP (Native Google Controls, Zero Overlaps)         */}
         {/* ========================================================================= */}
-        <div className="relative w-full h-[480px] sm:h-[560px] bg-[#E5E3DF]">
+        <div className="relative w-full h-[340px] sm:h-[560px] bg-[#E5E3DF]">
           <iframe
             key={activeLocation.id}
             src={`https://maps.google.com/maps?q=${activeLocation.lat},${activeLocation.lng}&z=17&output=embed`}

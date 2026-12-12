@@ -5,7 +5,7 @@ import { Mail, Phone, MapPin, Sparkles } from "lucide-react";
 
 export const SupportHero: React.FC = () => {
   return (
-    <section className="relative pt-28 sm:pt-36 pb-8 px-4 sm:px-8 max-w-[1360px] mx-auto w-full">
+    <section className="relative pt-24 md:pt-36 pb-6 md:pb-8 px-4 sm:px-8 max-w-[1360px] mx-auto w-full">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#141416]/10">
         <div>
           <span className="block font-serif italic text-2xl sm:text-3xl md:text-4xl text-[#141416]/80 tracking-wide mb-1">

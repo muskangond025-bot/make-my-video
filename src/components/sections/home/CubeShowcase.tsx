@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import "./CubeShowcase.css";
 
 interface ProjectItem {
@@ -136,6 +137,7 @@ export const CubeShowcase: React.FC = () => {
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   const handleItemMouseEnter = (project: ProjectItem) => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) return;
     if (leaveTimerRef.current) {
       clearTimeout(leaveTimerRef.current);
       leaveTimerRef.current = null;
@@ -145,11 +147,26 @@ export const CubeShowcase: React.FC = () => {
   };
 
   const handleListMouseLeave = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) return;
     if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     leaveTimerRef.current = setTimeout(() => {
       hoveredProjectRef.current = null;
       setHoveredProject(null);
     }, 120);
+  };
+
+  const handleItemClick = (project: ProjectItem) => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    if (hoveredProjectRef.current?.id === project.id) {
+      hoveredProjectRef.current = null;
+      setHoveredProject(null);
+    } else {
+      hoveredProjectRef.current = project;
+      setHoveredProject(project);
+    }
   };
 
   // Preload and ensure all videos are buffered and ready
@@ -332,7 +349,7 @@ export const CubeShowcase: React.FC = () => {
         </div>
       </div>
 
-      {/* 5. Minimal List View (Reliable Instant Hover & Seamless Switching) */}
+      {/* 5. Minimal List View (Desktop & Tablet >= 768px; hidden on <768px via CSS) */}
       <div
         className={`cube-archive-list ${hoveredProject ? "video-active" : ""}`}
         id="js-list"
@@ -345,11 +362,97 @@ export const CubeShowcase: React.FC = () => {
               key={project.id}
               className={`cube-list-item ${isActive ? "active" : ""}`}
               onMouseEnter={() => handleItemMouseEnter(project)}
+              onClick={() => handleItemClick(project)}
             >
               {project.number}. {project.name}
             </div>
           );
         })}
+      </div>
+
+      {/* 6. Mobile Tap-Interactive Project Dock (< 768px only) */}
+      <div className="md:!hidden relative z-40 w-full max-w-[440px] mx-auto px-4 mt-10 flex flex-col items-center gap-3">
+        <div className="flex items-center justify-between w-full px-1">
+          <span
+            className={`text-[10px] font-mono uppercase tracking-[0.22em] font-semibold transition-colors ${
+              hoveredProject ? "text-white/80" : "text-[#4A4658]"
+            }`}
+          >
+            {hoveredProject ? `NOW PLAYING // ${hoveredProject.category}` : "TAP A FILM TO PREVIEW"}
+          </span>
+
+          <AnimatePresence>
+            {hoveredProject && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                onClick={() => {
+                  hoveredProjectRef.current = null;
+                  setHoveredProject(null);
+                }}
+                className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-mono uppercase tracking-wider text-white active:scale-95 transition-transform cursor-pointer"
+              >
+                Close ✕
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 w-full">
+          {FEATURED_PROJECTS.map((project, idx) => {
+            const isActive = hoveredProject?.id === project.id;
+            return (
+              <motion.button
+                key={project.id}
+                type="button"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => handleItemClick(project)}
+                className={`relative flex flex-col items-start justify-between p-3 rounded-2xl border text-left transition-all duration-300 backdrop-blur-md cursor-pointer overflow-hidden ${
+                  isActive
+                    ? "bg-[#141416]/90 border-[#D5FF3F] text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
+                    : hoveredProject
+                    ? "bg-black/45 border-white/20 text-white/85"
+                    : "bg-white/75 border-[#141416]/12 text-[#141416] shadow-sm"
+                }`}
+              >
+                <div className="flex items-center justify-between w-full mb-1.5">
+                  <span
+                    className={`text-[10px] font-mono font-bold tracking-widest ${
+                      isActive ? "text-[#D5FF3F]" : hoveredProject ? "text-white/60" : "text-[#7567EE]"
+                    }`}
+                  >
+                    {project.number}
+                  </span>
+                  <span
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      isActive
+                        ? "bg-[#D5FF3F] shadow-[0_0_8px_#D5FF3F] animate-pulse"
+                        : hoveredProject
+                        ? "bg-white/30"
+                        : "bg-[#141416]/20"
+                    }`}
+                  />
+                </div>
+                <span className="text-xs sm:text-sm font-heading font-bold uppercase tracking-wide leading-tight">
+                  {project.name}
+                </span>
+                <span
+                  className={`text-[10px] mt-0.5 truncate w-full ${
+                    isActive ? "text-white/70" : hoveredProject ? "text-white/55" : "text-[#4A4658]"
+                  }`}
+                >
+                  {project.category}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
 
     </section>

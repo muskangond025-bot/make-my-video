@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, Plus } from "lucide-react";
 
 interface IndustryItem {
   id: string;
@@ -20,6 +21,7 @@ interface IndustryItem {
 
 export const IndustriesServed: React.FC = () => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [activeMobileIdx, setActiveMobileIdx] = useState<number | null>(0);
 
   const INDUSTRIES_DATA: IndustryItem[] = [
     {
@@ -143,9 +145,18 @@ export const IndustriesServed: React.FC = () => {
       {/* 1. Header Block with Dumemearts Star Accent & Monumental Heading */}
       <div className="w-full max-w-[1440px] mx-auto text-center mb-10 sm:mb-14 flex flex-col items-center">
         {/* Big Editorial Heading - Dedicated wrapper with generous breathing room */}
+        <style>{`
+          @media (max-width: 767px) {
+            .sectors-heading-responsive {
+              font-size: clamp(38px, 10.5vw, 56px) !important;
+              line-height: 1.1 !important;
+              white-space: normal !important;
+            }
+          }
+        `}</style>
         <div className="w-full py-2 flex items-center justify-center">
           <h2
-            className="font-humane text-[#141416] uppercase font-medium select-none whitespace-nowrap drop-shadow-xs"
+            className="sectors-heading-responsive font-humane text-[#141416] uppercase font-medium select-none whitespace-nowrap drop-shadow-xs"
             style={{
               fontSize: "clamp(46px, 7.8vw, 114px)",
               lineHeight: "1.25",
@@ -200,9 +211,136 @@ export const IndustriesServed: React.FC = () => {
           {/* Horizontal Hairline Divider */}
           <div className="w-full h-[1px] bg-white/10 mt-2" />
 
-          {/* 3. GROW CARDS LIST DECK (Dumemearts-Level Clean Minimalist Deck) */}
+          {/* 3. GROW CARDS LIST DECK */}
           <div className="w-full p-4 sm:p-6 lg:p-8">
-            <div className="grow-cards-container flex flex-col lg:flex-row gap-3 sm:gap-4 w-full min-h-[500px] lg:h-[520px]">
+            {/* MOBILE TAP ACCORDION DECK (< 768px only) */}
+            <div className="flex flex-col gap-2.5 md:!hidden">
+              {INDUSTRIES_DATA.map((item, idx) => {
+                const isActive = activeMobileIdx === idx;
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.4, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                    className={`relative rounded-2xl border overflow-hidden transition-colors duration-300 ${
+                      isActive
+                        ? "bg-[#1A1A22] border-[#7567EE]/75 shadow-[0_0_28px_rgba(117,103,238,0.22)]"
+                        : "bg-[#16161B] border-white/10"
+                    }`}
+                  >
+                    {/* Background Visual */}
+                    <div className="absolute inset-0 z-0 pointer-events-none">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className={`w-full h-full object-cover transition-all duration-500 ${
+                          isActive ? "opacity-30 scale-105" : "opacity-8 grayscale"
+                        }`}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/85 to-[#111114]/70" />
+                    </div>
+
+                    {/* Interactive Header Row */}
+                    <button
+                      type="button"
+                      onClick={() => setActiveMobileIdx(isActive ? null : idx)}
+                      aria-expanded={isActive}
+                      className="relative z-10 w-full flex items-center justify-between gap-3 p-4 text-left cursor-pointer active:bg-white/[0.02]"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border transition-colors ${
+                            isActive
+                              ? "bg-[#7567EE]/20 border-[#7567EE]/60 text-[#9D92F5]"
+                              : "bg-white/5 border-white/10 text-white/70"
+                          }`}
+                        >
+                          <div className="scale-75">{item.icon}</div>
+                        </div>
+
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-heading font-bold uppercase tracking-wide text-white truncate">
+                            {item.name}
+                          </h3>
+                          <p className="text-[11px] text-white/55 truncate mt-0.5">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 flex-shrink-0">
+                        <span className="hidden xs:inline-block text-xs font-mono font-bold text-[#D5FF3F]">
+                          {item.stat}
+                        </span>
+                        <span
+                          className={`w-7 h-7 rounded-full flex items-center justify-center border transition-all duration-300 ${
+                            isActive
+                              ? "bg-[#D5FF3F] text-[#141416] border-[#D5FF3F] rotate-45"
+                              : "bg-white/5 text-white/75 border-white/15 rotate-0"
+                          }`}
+                        >
+                          <Plus className="w-4 h-4" />
+                        </span>
+                      </div>
+                    </button>
+
+                    {/* Expandable Body */}
+                    <AnimatePresence initial={false}>
+                      {isActive && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                          className="relative z-10 overflow-hidden"
+                        >
+                          <div className="px-4 pb-4 pt-2 border-t border-white/10 flex flex-col gap-3">
+                            <span className="text-xs font-semibold text-white/95 tracking-wide">
+                              {item.brands}
+                            </span>
+
+                            <div className="space-y-1.5 border-l-2 border-[#7567EE]/70 pl-3">
+                              {item.deliverables.map((del, dIdx) => (
+                                <div
+                                  key={dIdx}
+                                  className="text-xs font-sans tracking-wide text-white/80 flex items-center gap-2"
+                                >
+                                  <span className="text-[#7567EE] text-[9px]">✦</span>
+                                  <span>{del}</span>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center justify-between pt-2.5 border-t border-white/10">
+                              <div className="flex flex-col">
+                                <span className="text-base font-bold font-heading text-[#7567EE] leading-none">
+                                  {item.stat}
+                                </span>
+                                <span className="text-[10px] text-white/50 font-mono uppercase tracking-wider mt-0.5">
+                                  {item.statLabel}
+                                </span>
+                              </div>
+
+                              <Link
+                                href="#projects"
+                                className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase text-white hover:text-[#D5FF3F] transition-colors py-1.5 px-3.5 rounded-full bg-white/10 border border-white/15"
+                              >
+                                FILMS <ArrowUpRight className="w-3.5 h-3.5 text-[#D5FF3F]" />
+                              </Link>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* DESKTOP & TABLET EXPANDING FLEX DECK (>= 768px) */}
+            <div className="grow-cards-container !hidden md:!flex flex-col lg:flex-row gap-3 sm:gap-4 w-full min-h-[500px] lg:h-[520px]">
               {INDUSTRIES_DATA.map((item, idx) => {
                 const isHovered = hoveredIdx === idx;
                 const isAnyHovered = hoveredIdx !== null;

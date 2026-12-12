@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Sparkles, Film, Disc, Cpu, Compass } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 
@@ -113,8 +114,91 @@ export const ServicesFeaturedTags: React.FC = () => {
           </p>
         </div>
 
-        {/* Awwwards Full-Width Capability Split Stage in Light Theme */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* MOBILE TAP-TO-EXPAND CAPABILITY DECK (< 768px only) */}
+        <div className="md:!hidden flex flex-col gap-3">
+          {CAPABILITIES.map((item) => {
+            const isActive = activeItem.id === item.id;
+            return (
+              <div
+                key={item.id}
+                onClick={() => handleMouseEnter(item)}
+                className={`relative rounded-[22px] border transition-all duration-300 cursor-pointer overflow-hidden ${
+                  isActive
+                    ? "bg-white border-[#7567EE] shadow-[0_18px_40px_rgba(117,103,238,0.14)]"
+                    : "bg-white/75 border-[#141416]/10"
+                }`}
+              >
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        isActive ? "bg-[#7567EE]" : "bg-[#141416]/5"
+                      }`}
+                    >
+                      {React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
+                        className: isActive ? "text-white" : "text-[#7567EE]",
+                      })}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#7567EE] font-bold">
+                        {item.number}
+                      </span>
+                      <h3 className="text-sm font-heading font-black text-[#141416] uppercase leading-tight truncate">
+                        {item.title}
+                      </h3>
+                    </div>
+                  </div>
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
+                      isActive ? "bg-[#7567EE] text-white rotate-45" : "bg-[#141416]/5 text-[#141416]/60"
+                    }`}
+                  >
+                    <ArrowUpRight size={15} />
+                  </div>
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {isActive && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-4 pb-4 pt-1 space-y-3 border-t border-[#141416]/8">
+                        <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-zinc-100">
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                        <p className="text-xs text-[#141416]/80 leading-relaxed">
+                          {item.subtitle}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.specs.map((spec) => (
+                            <span
+                              key={spec}
+                              className="px-2.5 py-0.5 rounded-full bg-[#EAE3DB]/75 text-[10px] font-mono font-semibold text-[#4A4658]"
+                            >
+                              {spec}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Awwwards Full-Width Capability Split Stage (>= 768px Desktop/Tablet - UNCHANGED) */}
+        <div className="!hidden md:!grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Left Column: Interactive Capability List (7 Cols) */}
           <div className="lg:col-span-7 flex flex-col space-y-3.5">

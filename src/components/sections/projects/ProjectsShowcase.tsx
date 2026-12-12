@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useRef, useEffect, useState } from "react";
-import { ExternalLink, Video } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, ArrowRight, Video } from "lucide-react";
 import { ProjectItem } from "@/data/projectsPageData";
 import { ProjectModal } from "./ProjectModal";
 import { BrandButton } from "@/components/shared/BrandButton";
@@ -98,6 +99,8 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ projects }) 
   const containerRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState<boolean>(false);
   const [cardProgress, setCardProgress] = useState<number>(0);
+  const [mobileIndex, setMobileIndex] = useState<number>(0);
+  const [mobileDirection, setMobileDirection] = useState<number>(1);
   const [activeProjectForModal, setActiveProjectForModal] = useState<ProjectItem | null>(null);
 
   const totalCards = projects.length;
@@ -106,9 +109,21 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ projects }) 
     setMounted(true);
   }, []);
 
-  // Continuous cinematic scroll progress with smooth 60fps RAF lerp (zero layout thrashing)
+  useEffect(() => {
+    setMobileIndex(0);
+  }, [projects]);
+
+  const goToMobileProject = (nextIdx: number) => {
+    if (totalCards === 0) return;
+    const wrapped = (nextIdx + totalCards) % totalCards;
+    setMobileDirection(nextIdx >= mobileIndex ? 1 : -1);
+    setMobileIndex(wrapped);
+  };
+
+  // Continuous cinematic scroll progress with smooth 60fps RAF lerp (Desktop >= 768px only)
   useEffect(() => {
     if (!mounted || totalCards <= 1) return;
+    if (typeof window !== "undefined" && window.innerWidth < 768) return;
 
     let rafId: number;
     let targetProgress = 0;
@@ -183,12 +198,177 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ projects }) 
 
   // Perfectly calibrated scroll runway: 50vh per card ("just a little slower" sweet spot)
   const runwayHeightVh = Math.max(totalCards * 50, 200);
+  const activeMobileProject = projects[mobileIndex] || projects[0];
+  const activeMobileStyle = CARD_STYLES[mobileIndex % CARD_STYLES.length];
 
   return (
     <>
+      {/* ================================================================= */}
+      {/* MOBILE SWIPEABLE PROJECT DECK (< 768px only)                      */}
+      {/* ================================================================= */}
+      <section className="md:!hidden relative w-full py-8 px-4 select-none overflow-hidden">
+        <div className="max-w-[440px] mx-auto">
+          {/* Header + Counter */}
+          <div className="flex items-end justify-between gap-3 mb-4">
+            <div>
+              <span className="block font-serif italic text-sm text-[#141416]/70">
+                FEATURED PRODUCTIONS
+              </span>
+              <h2
+                className="uppercase text-[#141416] tracking-tight leading-[0.88]"
+                style={{
+                  fontFamily: "'Humane', sans-serif",
+                  fontWeight: 500,
+                  fontSize: "clamp(42px, 12vw, 56px)",
+                }}
+              >
+                CINEMATIC REPERTOIRE
+              </h2>
+            </div>
+            <span className="font-mono text-xs font-bold tracking-widest text-[#4A4658] pb-1 flex-shrink-0">
+              {String(mobileIndex + 1).padStart(2, "0")} / {String(totalCards).padStart(2, "0")}
+            </span>
+          </div>
+
+          {/* Swipeable Project Card */}
+          <AnimatePresence mode="wait" custom={mobileDirection}>
+            <motion.div
+              key={activeMobileProject.id}
+              custom={mobileDirection}
+              initial={{ opacity: 0, x: mobileDirection * 38, scale: 0.97 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -mobileDirection * 38, scale: 0.97 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.2}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -45 || info.velocity.x < -280) {
+                  goToMobileProject(mobileIndex + 1);
+                } else if (info.offset.x > 45 || info.velocity.x > 280) {
+                  goToMobileProject(mobileIndex - 1);
+                }
+              }}
+              onClick={() => setActiveProjectForModal(activeMobileProject)}
+              className="rounded-[26px] p-4 shadow-[0_20px_48px_rgba(0,0,0,0.10)] flex flex-col gap-3.5 touch-pan-y cursor-pointer"
+              style={{
+                backgroundColor: activeMobileStyle.bg,
+                border: `2px solid ${activeMobileStyle.border}`,
+                color: activeMobileStyle.textColor,
+              }}
+            >
+              {/* Video Poster / Preview */}
+              <div className="relative w-full aspect-video rounded-[18px] overflow-hidden bg-black shadow-md border border-black/10">
+                <img
+                  src={`https://img.youtube.com/vi/${activeMobileProject.youtubeId}/hqdefault.jpg`}
+                  alt={activeMobileProject.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center text-white shadow-lg">
+                    <Video size={20} />
+                  </div>
+                </div>
+                <span className="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono uppercase tracking-wider text-[#D5FF3F]">
+                  TAP TO WATCH
+                </span>
+              </div>
+
+              {/* Card Text */}
+              <div className="space-y-2">
+                <div className="flex flex-col gap-0.5">
+                  <span
+                    className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-80"
+                    style={{ color: activeMobileStyle.textColor }}
+                  >
+                    {activeMobileProject.category}
+                  </span>
+                  <h3
+                    className="text-xl font-heading font-black tracking-tight uppercase leading-tight"
+                    style={{ color: activeMobileStyle.textColor }}
+                  >
+                    {activeMobileProject.title}
+                  </h3>
+                </div>
+
+                <p
+                  className="text-xs font-sans line-clamp-3 leading-relaxed"
+                  style={{ color: activeMobileStyle.descColor }}
+                >
+                  {activeMobileProject.description}
+                </p>
+
+                {activeMobileProject.impactMetrics && activeMobileProject.impactMetrics.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {activeMobileProject.impactMetrics.slice(0, 3).map((tag, tIdx) => (
+                      <span
+                        key={tIdx}
+                        className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-mono font-semibold"
+                        style={{
+                          backgroundColor: activeMobileStyle.pillBg,
+                          border: `1px solid ${activeMobileStyle.pillBorder}`,
+                          color: activeMobileStyle.textColor,
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="pt-2 flex justify-start">
+                  <BrandButton
+                    size="sm"
+                    onClick={(e: React.MouseEvent) => {
+                      e.stopPropagation();
+                      setActiveProjectForModal(activeMobileProject);
+                    }}
+                    label="VIEW CASE"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Bottom Progress Bar & Arrows */}
+          {totalCards > 1 && (
+            <div className="mt-4 flex items-center justify-between gap-4 px-1">
+              <div className="flex-1 h-1.5 rounded-full bg-[#141416]/10 overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full bg-[#7567EE]"
+                  animate={{ width: `${((mobileIndex + 1) / totalCards) * 100}%` }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => goToMobileProject(mobileIndex - 1)}
+                  aria-label="Previous project"
+                  className="w-10 h-10 rounded-full bg-white border border-[#141416]/15 flex items-center justify-center shadow-xs active:scale-95 transition-transform cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4 text-[#141416]" strokeWidth={2.25} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goToMobileProject(mobileIndex + 1)}
+                  aria-label="Next project"
+                  className="w-10 h-10 rounded-full bg-[#141416] flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4 text-[#D5FF3F]" strokeWidth={2.5} />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* DESKTOP & TABLET STACKED SCROLL RUNWAY (>= 768px - UNCHANGED)     */}
+      {/* ================================================================= */}
       <section
         ref={containerRef}
-        className="relative w-full select-none"
+        className="!hidden md:!block relative w-full select-none"
         style={{ height: `${runwayHeightVh}vh` }}
       >
         {/* Sticky Pinned Viewport Stage */}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -102,7 +103,7 @@ export const AboutHero: React.FC = () => {
         {/* ========================================================================= */}
         <div
           ref={canvasRef}
-          className="relative w-full h-[70vh] sm:h-[78vh] md:h-[84vh] lg:h-[88vh] min-h-[500px] sm:min-h-[580px] rounded-[28px] sm:rounded-[40px] md:rounded-[48px] overflow-hidden bg-[#141416] shadow-[0_30px_90px_rgba(20,20,22,0.22)] border border-[#141416]/10"
+          className="relative w-full h-[72dvh] sm:h-[78vh] md:h-[84vh] lg:h-[88vh] min-h-[480px] sm:min-h-[580px] rounded-[28px] sm:rounded-[40px] md:rounded-[48px] overflow-hidden bg-[#141416] shadow-[0_30px_90px_rgba(20,20,22,0.22)] border border-[#141416]/10"
         >
           {/* Continuous Genuine Video Playing Background */}
           <div
@@ -142,13 +143,19 @@ export const AboutHero: React.FC = () => {
           <div className="absolute inset-0 z-20 flex flex-col justify-between p-5 xs:p-6 sm:p-10 md:p-14 lg:p-16 pointer-events-none">
             
             {/* TOP/MIDDLE: PROFESSIONAL ABOUT US JOURNEY HEADLINE & SUBHEAD - PUSHED DOWNWARD FOR PHONE */}
-            <div ref={headlineRef} className="flex flex-col max-w-5xl pt-16 sm:pt-4">
-              
+            <div ref={headlineRef} className="flex flex-col max-w-5xl pt-10 sm:pt-4">
+              {/* Mobile Eyebrow Pill (< 768px only) */}
+              <div className="md:!hidden mb-2.5">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-[0.2em] text-white/90">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D5FF3F] animate-pulse" />
+                  10+ Years &bull; 250+ Brands
+                </span>
+              </div>
 
               {/* Main Headline Line 1 */}
               <div className="overflow-hidden py-1">
                 <div
-                  className="kinetic-line font-humane text-white text-[9.5vw] sm:text-[7.5vw] md:text-[6.5vw] lg:text-[5.5vw] leading-[0.9] sm:leading-[0.85] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
+                  className="kinetic-line font-humane text-white text-[13vw] sm:text-[7.5vw] md:text-[6.5vw] lg:text-[5.5vw] leading-[0.86] sm:leading-[0.85] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
                   style={{
                     fontFamily: "'Humane', sans-serif",
                     fontWeight: 500,
@@ -162,7 +169,7 @@ export const AboutHero: React.FC = () => {
               {/* Main Headline Line 2 in Electric Lime Brand Color */}
               <div className="overflow-hidden py-1">
                 <span
-                  className="kinetic-line font-humane text-[#D5FF3F] text-[7vw] sm:text-[5.5vw] md:text-[4.5vw] lg:text-[3.8vw] leading-[0.9] sm:leading-[0.85] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
+                  className="kinetic-line font-humane text-[#D5FF3F] text-[9vw] sm:text-[5.5vw] md:text-[4.5vw] lg:text-[3.8vw] leading-[0.9] sm:leading-[0.85] uppercase font-medium tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.8)] select-none"
                   style={{
                     fontFamily: "'Humane', sans-serif",
                     fontWeight: 500,
@@ -175,11 +182,28 @@ export const AboutHero: React.FC = () => {
 
               {/* Professional Editorial Subheading */}
               <div className="overflow-hidden pt-3 sm:pt-6 max-w-3xl">
-                <p className="kinetic-line typo-body text-white/95 text-xs sm:text-sm md:text-base max-w-[290px] sm:max-w-3xl leading-relaxed font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                <p className="kinetic-line typo-body text-white/95 text-xs sm:text-sm md:text-base max-w-[310px] sm:max-w-3xl leading-relaxed font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   What began as a solo passion for cinematic editing by founder Rohan Joshi has grown into a globally recognized video production house. Today, we craft high-retention commercial films, visionary brand campaigns, and cultural visual stories for ambitious brands worldwide.
                 </p>
               </div>
 
+            </div>
+
+            {/* Mobile Bottom Scroll Cue (< 768px only) */}
+            <div className="md:!hidden flex items-center justify-between pt-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-white/65">
+                MAKE MY VID &bull; MUMBAI
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-[0.18em] text-white">
+                OUR STORY
+                <motion.span
+                  animate={{ y: [0, 3, 0] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                  className="text-[#D5FF3F] font-bold"
+                >
+                  ↓
+                </motion.span>
+              </span>
             </div>
 
           </div>

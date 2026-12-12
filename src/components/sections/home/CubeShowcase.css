@@ -4,10 +4,10 @@
   --cube-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   :root {
-    --cube-size: 240px;
-    --cube-half: 120px;
+    --cube-size: 210px;
+    --cube-half: 105px;
   }
 }
 
@@ -382,20 +382,21 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .cube-section-wrapper {
     min-height: auto;
-    padding-top: 20px;
-    padding-bottom: 84px;
+    padding-top: 48px;
+    padding-bottom: 56px;
   }
   .cube-header-wrapper {
-    margin-bottom: 52px;
+    margin-bottom: 42px;
   }
   .cube-archive-list {
-    margin-top: 60px;
-    gap: 6px;
+    display: none;
   }
-  .cube-list-item {
-    padding: 13px 0;
+  .cube-marquee-wrap {
+    top: 40%;
+    bottom: auto;
+    transform: translateY(-50%);
   }
 }

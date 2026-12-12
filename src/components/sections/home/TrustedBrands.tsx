@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { BrandButton } from "@/components/shared/BrandButton";
 
@@ -105,13 +107,17 @@ export const TrustedBrands: React.FC = () => {
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [mobileDirection, setMobileDirection] = useState(1);
   const activeIndexRef = useRef(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+  const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Resize listener
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
+      setIsMobile(window.innerWidth < 768);
+      setIsTablet(window.innerWidth >= 768 && window.innerWidth < 1024);
     };
     checkMobile();
     window.addEventListener("resize", checkMobile);
@@ -126,8 +132,9 @@ export const TrustedBrands: React.FC = () => {
     }
   }, []);
 
-  // Set up ScrollTrigger on both mobile and desktop
+  // Set up ScrollTrigger on desktop (>= 1024px)
   useEffect(() => {
+    if (isMobile) return;
     const track = trackRef.current;
     const list = listRef.current;
     const wrap = wrapRef.current;
@@ -184,9 +191,9 @@ export const TrustedBrands: React.FC = () => {
       clearTimeout(refreshTimer);
       trigger.kill();
     };
-  }, [isMobile, handleIndexChange]);
+  }, [isMobile, isTablet, handleIndexChange]);
 
-  // Click on a service in list to smoothly scroll the window to that item
+  // Click on a service in list to smoothly scroll the window to that item (desktop)
   const selectService = (index: number) => {
     setActiveIndex(index);
     if (scrollTriggerRef.current) {
@@ -198,15 +205,211 @@ export const TrustedBrands: React.FC = () => {
     }
   };
 
+  // Mobile service switch + auto-center active pill in horizontal strip
+  const selectMobileService = (nextIndex: number) => {
+    const wrapped = (nextIndex + SERVICES_DATA.length) % SERVICES_DATA.length;
+    setMobileDirection(nextIndex >= activeIndex ? 1 : -1);
+    setActiveIndex(wrapped);
+    activeIndexRef.current = wrapped;
+    const pill = pillRefs.current[wrapped];
+    if (pill) {
+      pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  };
+
   const currentService = SERVICES_DATA[activeIndex] || SERVICES_DATA[0];
 
   return (
-    <div
-      ref={trackRef}
-      id="brands-track"
-      className="relative w-full"
-      style={{ height: isMobile ? "240vh" : "320vh" }}
-    >
+    <>
+      {/* ================================================================= */}
+      {/* MOBILE EXPERIENCE (< 768px): Touch Pill Strip + Swipe Card        */}
+      {/* ================================================================= */}
+      <section
+        id="brands-mobile"
+        className="md:!hidden relative w-full bg-[#EAE3DB] text-[#141416] py-12 px-4 sm:px-8 overflow-hidden select-none"
+      >
+        {/* Subtle Background Ambient Image */}
+        <div className="absolute inset-0 pointer-events-none opacity-15">
+          <img
+            src={currentService.bgImage}
+            alt=""
+            className="w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#EAE3DB] via-[#EAE3DB]/85 to-[#EAE3DB]" />
+        </div>
+
+        <div className="relative z-10 w-full max-w-[680px] mx-auto flex flex-col">
+          {/* Header Row */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-end justify-between gap-3 mb-4"
+          >
+            <h2
+              className="font-humane text-[#7567EE] uppercase leading-[0.86] font-medium select-none"
+              style={{
+                fontSize: "clamp(44px, 12.5vw, 76px)",
+                letterSpacing: "0.03em",
+              }}
+            >
+              OUR CREATIVE UNIVERSE..
+            </h2>
+            <span className="font-mono text-xs font-bold tracking-widest text-[#4A4658] pb-1 flex-shrink-0">
+              {String(activeIndex + 1).padStart(2, "0")} / {SERVICES_DATA.length}
+            </span>
+          </motion.div>
+
+          {/* Horizontal Scrollable Pill Strip */}
+          <div className="w-full overflow-x-auto pb-2 mb-4 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex items-center gap-2 w-max">
+              {SERVICES_DATA.map((service, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={service.id}
+                    ref={(el) => {
+                      pillRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    onClick={() => selectMobileService(idx)}
+                    className={`relative px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer border ${
+                      isActive
+                        ? "text-white border-[#141416]"
+                        : "text-[#4A4658] bg-white/75 border-[#141416]/10"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="creativeUniverseMobilePill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-[#141416]"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 flex items-center gap-1.5 transition-colors duration-200 ${
+                        isActive ? "text-white" : "text-[#4A4658]"
+                      }`}
+                    >
+                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#D5FF3F]" />}
+                      {service.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Swipeable Animated Service Card */}
+          <AnimatePresence mode="wait" custom={mobileDirection}>
+            <motion.div
+              key={currentService.id}
+              custom={mobileDirection}
+              initial={{ opacity: 0, x: mobileDirection * 32, scale: 0.98 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -mobileDirection * 32, scale: 0.98 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.2}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -45 || info.velocity.x < -280) {
+                  selectMobileService(activeIndex + 1);
+                } else if (info.offset.x > 45 || info.velocity.x > 280) {
+                  selectMobileService(activeIndex - 1);
+                }
+              }}
+              className="bg-white/95 p-4 sm:p-6 rounded-[26px] border border-[#141416]/10 shadow-[0_20px_50px_rgba(20,20,22,0.12)] flex flex-col gap-3.5 touch-pan-y cursor-grab active:cursor-grabbing"
+            >
+              {/* Image */}
+              <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-[#141416] shadow-md">
+                <img
+                  src={currentService.bgImage}
+                  alt={currentService.name}
+                  className="w-full h-full object-cover object-center pointer-events-none"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                <span className="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-wider text-[#D5FF3F]">
+                  {currentService.category}
+                </span>
+              </div>
+
+              {/* Title & Description */}
+              <div className="flex flex-col gap-1.5">
+                <h3 className="text-xl sm:text-2xl font-serif text-[#141416] font-bold tracking-tight leading-snug">
+                  {currentService.name}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#141416]/80 leading-relaxed font-normal">
+                  {currentService.desc}
+                </p>
+              </div>
+
+              {/* Capability Tags */}
+              <div className="flex flex-wrap gap-1.5">
+                {currentService.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2.5 py-1 rounded-full bg-[#EAE3DB]/75 border border-[#141416]/8 text-[10px] font-mono font-semibold text-[#4A4658]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {/* CTA */}
+              <div className="w-full flex justify-center pt-1">
+                <BrandButton
+                  label="INQUIRE FOR THIS SERVICE"
+                  href="#contact"
+                  size="md"
+                  className="w-full justify-between"
+                />
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Bottom Progress Bar & Arrows */}
+          <div className="mt-4 flex items-center justify-between gap-4 px-1">
+            <div className="flex-1 h-1.5 rounded-full bg-[#141416]/10 overflow-hidden">
+              <motion.div
+                className="h-full rounded-full bg-[#7567EE]"
+                animate={{ width: `${((activeIndex + 1) / SERVICES_DATA.length) * 100}%` }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => selectMobileService(activeIndex - 1)}
+                aria-label="Previous service"
+                className="w-10 h-10 rounded-full bg-white border border-[#141416]/15 text-[#141416] flex items-center justify-center shadow-xs active:scale-95 transition-transform cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 text-[#141416]" strokeWidth={2.25} />
+              </button>
+              <button
+                type="button"
+                onClick={() => selectMobileService(activeIndex + 1)}
+                aria-label="Next service"
+                className="w-10 h-10 rounded-full bg-[#141416] text-[#D5FF3F] flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer"
+              >
+                <ArrowRight className="w-4 h-4 text-[#D5FF3F]" strokeWidth={2.5} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* DESKTOP & TABLET EXPERIENCE (>= 768px): Scroll-Driven Roller      */}
+      {/* ================================================================= */}
+      <div
+        ref={trackRef}
+        id="brands-track"
+        className="!hidden md:!block relative w-full"
+        style={{ height: isTablet ? "240vh" : "320vh" }}
+      >
       <section
         ref={sectionRef}
         id="brands"
@@ -334,5 +537,6 @@ export const TrustedBrands: React.FC = () => {
         </div>
       </section>
     </div>
+    </>
   );
 };

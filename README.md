@@ -6,6 +6,10 @@ A cinematic website concept for a video production and creative studio. The expe
 
 [Visit the Make My Vid website](https://make-my-video.vercel.app/)
 
+## Homepage Preview
+
+![Make My Vid homepage screenshot](./make-my-video%20sc.png)
+
 ## Highlights
 
 - Studio introduction and service storytelling.
